@@ -90,7 +90,7 @@ static HRESULT CreateInvertWicBitmap(
 
 HRESULT CImageManager::Initialize(
     _In_ ID2D1DeviceContext* pDC,
-    BOOL bDarkMode) noexcept
+    bool bDarkMode) noexcept
 {
     m_pDC = pDC;
     m_bDarkMode = bDarkMode;
@@ -289,10 +289,10 @@ HRESULT CImageManager::CoverUpdate(_In_opt_ IWICBitmapSource* pBitmap) noexcept
 {
     if (pBitmap)
     {
-        m_bDefaultCover = FALSE;
+        m_bDefaultCover = false;
         return InternalCoverUpdate(pBitmap);
     }
-    m_bDefaultCover = TRUE;
+    m_bDefaultCover = true;
     return InternalCoverUpdate(m_pDefaultCoverWic.Get());
 }
 
@@ -306,7 +306,7 @@ Dui::CBitmap CImageManager::SingleGetImage(AppImage eImg) noexcept
     return {};
 }
 
-void CImageManager::OnColorSchemeChanged(BOOL bDark) noexcept
+void CImageManager::OnColorSchemeChanged(bool bDark) noexcept
 {
     m_bDarkMode = bDark;
     AtlasLoad();

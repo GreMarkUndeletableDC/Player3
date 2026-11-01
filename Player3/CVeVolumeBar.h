@@ -20,8 +20,8 @@ private:
     eck::EasingCurve<eck::Easing::FOutCubic> m_ecShowing{};
 
     int m_msLastInterval{};
-    BOOLEAN m_bShow{};
-    BOOLEAN m_bAnimating{};
+    bool m_bShow{};
+    bool m_bAnimating{};
 public:
     LRESULT OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept override;
 
@@ -30,6 +30,6 @@ public:
     void OnVolumeChanged(float fVol) noexcept;
 
     void TlTick(int ms) noexcept override;
-    BOOL TlIsValid() noexcept override { return m_bAnimating; }
+    bool TlIsValid() noexcept override { return m_bAnimating; }
     int TlGetCurrentInterval() const noexcept override { return m_msLastInterval; }
 };

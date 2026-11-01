@@ -10,7 +10,7 @@ private:
     };
     std::vector<ITEM> m_vPlayList{};
 public:
-    void LoadList(std::wstring_view svPath, BOOL bClear = TRUE) noexcept;
+    void LoadList(std::wstring_view svPath, bool bClear = true) noexcept;
 
     EckInlineNdCe int GetCount() const noexcept { return (int)m_vPlayList.size(); }
 

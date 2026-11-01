@@ -8,8 +8,8 @@ private:
     {
         ComPtr<ID2D1GeometryRealization> pGeometry{};
         float cxMax{};
-        BOOLEAN bMultiLine{};
-        BOOLEAN bCacheValid{};
+        bool bMultiLine{};
+        bool bCacheValid{};
     };
 
     ComPtr<ID2D1DeviceContext1> m_pDC{};

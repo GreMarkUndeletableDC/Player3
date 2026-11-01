@@ -98,7 +98,7 @@ private:
     ComPtr<ID2D1Bitmap1> m_pUxWndThemeAtlas{};
 
     int m_msProgTimer{};
-    BOOLEAN m_bPageAnUpToDown{};
+    bool m_bPageAnUpToDown{};
     Page m_eCurrPage{};
 
 #if PLAYER_OPT_WINRT
@@ -110,10 +110,10 @@ private:
 #endif
 private:
     void InitializeUi() noexcept;
-    BOOL OnCreate(HWND hWnd, CREATESTRUCT* pcs) noexcept;
+    bool OnCreate(HWND hWnd, CREATESTRUCT* pcs) noexcept;
     void OnSize() noexcept;
 
-    void PageShow(Page ePage, BOOL bAnimate) noexcept;
+    void PageShow(Page ePage, bool bAnimate) noexcept;
     void PageClearAnimation() noexcept;
 
     void OnPlayEvent(const PLAY_EVT_PARAM& e) noexcept;
@@ -131,7 +131,7 @@ private:
     HRESULT TblSetup() noexcept;
     HRESULT TblUpdateToolBarIcon() noexcept;
     HRESULT TblInitialize() noexcept;
-    BOOL TblOnCommand(WPARAM wParam) noexcept;
+    bool TblOnCommand(WPARAM wParam) noexcept;
     HRESULT TblUpdateState() noexcept;
     HRESULT TblUpdateProgress() noexcept;
     HRESULT TblOnTaskbarButtonCreated() noexcept;
@@ -158,7 +158,7 @@ public:
     LRESULT OnElementNotify(Dui::CElement* pEle, Dui::ELENMHDR* pnm) noexcept override;
 
     void TlTick(int iMs) noexcept override;
-    BOOL TlIsValid() noexcept override;
+    bool TlIsValid() noexcept override;
     int TlGetCurrentInterval() const noexcept override { return 0; }
 
     EckInlineNdCe auto& GetImageManager() noexcept { return m_ImageMgr; }

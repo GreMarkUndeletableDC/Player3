@@ -107,11 +107,11 @@ private:
 
     ComPtr<ID2D1Bitmap1> m_pCoverD2D{};
     ComPtr<IWICBitmapSource> m_pDefaultCoverWic{};// 大小为CoverWidth * CoverHeight
-    BOOL m_bDefaultCover{ TRUE };// 当前是否使用默认封面
+    bool m_bDefaultCover{ true };// 当前是否使用默认封面
 
     // --
 
-    BOOL m_bDarkMode{};
+    bool m_bDarkMode{};
 
     // --
 
@@ -120,7 +120,7 @@ private:
 public:
     HRESULT Initialize(
         _In_ ID2D1DeviceContext* pDC,
-        BOOL bDarkMode) noexcept;
+        bool bDarkMode) noexcept;
 
     HRESULT AtlasLoad() noexcept;
     HRESULT AtlasRealize() noexcept;
@@ -135,11 +135,11 @@ public:
     // 返回当前封面图像，如果没有，返回默认封面
     Dui::CBitmap CoverGetD2D() noexcept;
     HRESULT CoverUpdate(_In_opt_ IWICBitmapSource* pBitmap) noexcept;
-    EckInlineNdCe BOOL CoverIsDefault() const noexcept { return m_bDefaultCover; }
+    EckInlineNdCe bool CoverIsDefault() const noexcept { return m_bDefaultCover; }
     EckInlineNdCe auto& CoverGetDefaultWicBitmap() const noexcept { return m_pDefaultCoverWic; }
 
     HRESULT SingleLoad() noexcept;
     Dui::CBitmap SingleGetImage(AppImage eImg) noexcept;
 
-    void OnColorSchemeChanged(BOOL bDark) noexcept;
+    void OnColorSchemeChanged(bool bDark) noexcept;
 };

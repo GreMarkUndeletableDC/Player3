@@ -20,7 +20,7 @@ private:
     Dui::CLabel m_LAArtist{};
     Dui::CLabel m_LATime{};
 
-    BOOLEAN m_bEnableBlur{ TRUE };
+    bool m_bEnableBlur{ true };
 
     void OnPlayEvent(const PLAY_EVT_PARAM& e) noexcept;
 public:
@@ -28,6 +28,6 @@ public:
 
     EckInlineNdCe auto& GetCoverElement() noexcept { return m_Cover; }
 
-    EckInlineCe void SetEnableBlur(BOOLEAN b) noexcept { m_bEnableBlur = b; }
-    EckInlineNdCe BOOLEAN GetEnableBlur() const noexcept { return m_bEnableBlur; }
+    EckInlineCe void SetEnableBlur(bool b) noexcept { m_bEnableBlur = b; }
+    EckInlineNdCe bool GetEnableBlur() const noexcept { return m_bEnableBlur; }
 };

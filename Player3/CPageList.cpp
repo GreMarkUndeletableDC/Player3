@@ -33,7 +33,7 @@ eck::CoroTask<void> CPageList::PlLoadMetadata(
     const auto cyIlTile = m_cyIlPixel + pImageList->GetPadding();
 
     // -- 检查加载需求
-    BOOL bNeedUpdate{};
+    bool bNeedUpdate{};
     EckCounter(vItem.Size(), i)
     {
         const auto idx = vItem[i];
@@ -43,14 +43,14 @@ eck::CoroTask<void> CPageList::PlLoadMetadata(
         {
             vMetadata[i].mi.uMask |=
                 (Tag::MIM_TITLE | Tag::MIM_ARTIST | Tag::MIM_ALBUM);
-            e.s.bUpdated = TRUE;
-            bNeedUpdate = TRUE;
+            e.s.bUpdated = true;
+            bNeedUpdate = true;
         }
         if (m_ItemAdapter[idx].idxImage < 1)
         {
             vMetadata[i].mi.uMask |= Tag::MIM_COVER;
             m_ItemAdapter[idx].idxImage = 0;
-            bNeedUpdate = TRUE;
+            bNeedUpdate = true;
         }
     }
     if (!bNeedUpdate)
@@ -156,7 +156,7 @@ eck::CoroTask<void> CPageList::PlLoadMetadata(
             if (Meta.mi.uMaskChecked & Tag::MIM_TITLE)
                 e.rsName = e.rsTitle;
             e.s.uSecTime = Meta.uSecTime;
-            e.s.bUpdated = TRUE;
+            e.s.bUpdated = true;
 
             for (auto& pTl : Ui.pTextLayout)
                 pTl.Clear();// TODO: 选择性无效化
@@ -191,7 +191,7 @@ void CPageList::PlBeginLoadMetadata(int idxList) noexcept
         },
         [](const Dui::CListView::TController::FOR_GROUP& e) noexcept {},
         m_LVList.GetViewRect(),
-        FALSE);
+        false);
 
     if (!vItem.IsEmpty())
         PlLoadMetadata(
@@ -214,7 +214,7 @@ void CPageList::PlSearchEditContent(const RefPtr<CPlayList>& pList) noexcept
     GETTEXTEX gte{};
     if (gte.cb = m_EDSearchItem.GetTextLengthEx(&gtl))
     {
-        m_bSearchItemEditEmpty = FALSE;
+        m_bSearchItemEditEmpty = false;
         gte.codepage = eck::CP_UTF16LE;
         gte.flags = GT_DEFAULT;
         eck::CStringW rsFilter{};
@@ -228,7 +228,7 @@ void CPageList::PlSearchEditContent(const RefPtr<CPlayList>& pList) noexcept
     }
     else
     {
-        m_bSearchItemEditEmpty = TRUE;
+        m_bSearchItemEditEmpty = true;
         pList->FlExitSearch();
         m_ItemAdapter.InvalidateTextLayout();
     }
@@ -321,9 +321,9 @@ HRESULT CPageList::OnMenuAddFile(CPlayList* pList, int idxInsert) noexcept
     };
     pfod->SetFileTypes(ARRAYSIZE(Filter), Filter);
 
-    eck::PtcCurrent()->bEnableDarkModeHook = FALSE;
+    eck::PtcCurrent()->bEnableDarkModeHook = false;
     pfod->Show(GetWindow().Handle);
-    eck::PtcCurrent()->bEnableDarkModeHook = TRUE;
+    eck::PtcCurrent()->bEnableDarkModeHook = true;
     ComPtr<IShellItemArray> psia;
     hr = pfod->GetResults(&psia);
     if (FAILED(hr))
@@ -375,7 +375,7 @@ void CPageList::OnColorSchemeChanged() noexcept
 void CPageList::InitializeUi() noexcept
 {
     {
-        m_EDSearch.TxSetProperty(TXTBIT_MULTILINE, 0, FALSE);
+        m_EDSearch.TxSetProperty(TXTBIT_MULTILINE, 0, false);
         m_EDSearch.Create({}, Dui::DES_VISIBLE | Dui::DES_NOTIFY_PARENT, 0,
             0, 0, 0, EditHeight, this);
         m_LytPlayList.LobAddObject(
@@ -389,7 +389,7 @@ void CPageList::InitializeUi() noexcept
             0, 0, ListFileListWidth, 0, this);
         auto& Controller = m_LVPlayList.GetController();
         Controller.MtSetBottomExtra(PlayPanelHeight);
-        Controller.SetClearSelectionInSpace(FALSE);
+        Controller.SetClearSelectionInSpace(false);
         m_LVPlayList.SetAdapter(&m_FileAdapter);
         m_LVPlayList.ReCalculateItem();
         m_LytPlayList.LobAddObject(
@@ -438,7 +438,7 @@ void CPageList::InitializeUi() noexcept
                 .uWeight = 1,
             });
 
-        m_EDSearchItem.TxSetProperty(TXTBIT_MULTILINE, 0, FALSE);
+        m_EDSearchItem.TxSetProperty(TXTBIT_MULTILINE, 0, false);
         m_EDSearchItem.Create({}, Dui::DES_VISIBLE | Dui::DES_NOTIFY_PARENT, 0,
             0, 0, 200, EditHeight, this);
         m_EDSearchItem.SetEventMask(ENM_CHANGE);
@@ -457,12 +457,12 @@ void CPageList::InitializeUi() noexcept
             });
 
         App->FontFactory().NewFont(pTextFormat.SelfClear(), eck::Alignment::Near,
-            eck::Alignment::Center, NormalFontSize, 400, TRUE);
+            eck::Alignment::Center, NormalFontSize, 400, true);
         pTextFormat->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
 
         m_LVList.Create({}, Dui::DES_VISIBLE | Dui::DES_NOTIFY_PARENT, 0,
             0, 0, 0, 0, this);
-        m_LVList.SetBubbleScrollEvent(TRUE);
+        m_LVList.SetBubbleScrollEvent(true);
         m_LVList.SetTextFormat(pTextFormat.Get());
         m_LVList.SetAdapter(&m_ItemAdapter);
 
@@ -471,7 +471,7 @@ void CPageList::InitializeUi() noexcept
         Controller.MtSetItemHeight(ListItemHeight);
         Controller.MtSetBottomExtra(PlayPanelHeight);
         Controller.SetSelectionType(Dui::CListView::Selection::Multiple);
-        m_LVList.HdrEnable(TRUE);
+        m_LVList.HdrEnable(true);
 
         auto& Header = m_LVList.GetHeader();
         EckCounter(ARRAYSIZE(ColumnName), i)
@@ -530,7 +530,7 @@ LRESULT CPageList::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
                 //    const auto* const p = (Dui::NMTBLITEMINDEX*)lParam;
                 //    if (p->idx < 0)
                 //        break;
-                //    IlReCreate(p->idx, FALSE);
+                //    IlReCreate(p->idx, false);
                 //    const auto& e = App->ListManager().At(p->idx);
                 //    e.pList->LtmEnsureLoaded();
                 //    m_LVList.InvalidateCache();
@@ -582,7 +582,7 @@ LRESULT CPageList::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
                 if (!pList)
                     break;
                 m_LVList.GetController().ItmEnsureVisible(
-                    { .Item = pList->PlyGetCurrentItem() }, TRUE);
+                    { .Item = pList->PlyGetCurrentItem() }, true);
             }
             return 0;
             }

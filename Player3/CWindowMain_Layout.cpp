@@ -7,7 +7,7 @@ constexpr static float LabelFontHeight = 18.f;
 static void SetPlayPanelButtonSimpleStyle(Dui::CButton& Button) noexcept
 {
     auto& ssNormal = Button.TmSimpleStyle(Dui::CButton::SsNormal);
-    ssNormal.bBackArgb = ssNormal.bBorderArgb = FALSE;
+    ssNormal.bBackArgb = ssNormal.bBorderArgb = false;
     ssNormal.Back = ssNormal.Border = Dui::IdTmInvalid;
     ssNormal.rRound = FLT_MAX;
     ssNormal.cxBorder = 0.f;
@@ -77,7 +77,7 @@ void CWindowMain::InitializeUi() noexcept
         0, 0, 0, 0, pNormalParent, this);
     m_PageOptions.SetTextFormat(pTfLeft.Get());
     // 底部播放控制栏
-    m_PlayPanel.SetEnableBlur(FALSE);
+    m_PlayPanel.SetEnableBlur(false);
     m_PlayPanel.Create({}, Dui::DES_VISIBLE |
         (m_PlayPanel.GetEnableBlur() ? Dui::DES_CONTENT_EXPAND : 0), 0,
         0, 0, 0, 0, pNormalParent, this);
@@ -102,26 +102,26 @@ void CWindowMain::InitializeUi() noexcept
     m_TBProgress.SetTrackPosition(50);
     m_TBProgress.SetTrackSize(ProgressBarTrackHeight);
     m_TBProgress.SetThumbSize(ProgressBarThumbSize);
-    m_TBProgress.SetThinTrack(TRUE);
+    m_TBProgress.SetThinTrack(true);
     // 按钮 上一曲
     m_BTPrev.Create({}, Dui::DES_VISIBLE | Dui::DES_NOTIFY_WND, 0,
         0, 0, CircleButtonSize, CircleButtonSize, nullptr, this);
-    m_BTPrev.SetUserIconSize(TRUE);
+    m_BTPrev.SetUserIconSize(true);
     SetPlayPanelButtonSimpleStyle(m_BTPrev);
     // 按钮 播放/暂停
     m_BTPlay.Create({}, Dui::DES_VISIBLE | Dui::DES_NOTIFY_WND, 0,
         0, 0, PlayCircleButtonSize, PlayCircleButtonSize, nullptr, this);
-    m_BTPlay.SetUserIconSize(TRUE);
+    m_BTPlay.SetUserIconSize(true);
     SetPlayPanelButtonSimpleStyle(m_BTPlay);
     // 按钮 下一曲
     m_BTNext.Create({}, Dui::DES_VISIBLE | Dui::DES_NOTIFY_WND, 0,
         0, 0, CircleButtonSize, CircleButtonSize, nullptr, this);
-    m_BTNext.SetUserIconSize(TRUE);
+    m_BTNext.SetUserIconSize(true);
     SetPlayPanelButtonSimpleStyle(m_BTNext);
     // 按钮 播放模式
     m_BTAutoNext.Create({}, Dui::DES_VISIBLE | Dui::DES_NOTIFY_WND, 0,
         0, 0, CircleButtonSize, CircleButtonSize, nullptr, this);
-    m_BTAutoNext.SetUserIconSize(TRUE);
+    m_BTAutoNext.SetUserIconSize(true);
     SetPlayPanelButtonSimpleStyle(m_BTAutoNext);
     m_BTAutoNext.GetEventChain().Connect(
         [](UINT uMsg, WPARAM, LPARAM, eck::Slot&) -> LRESULT
@@ -137,12 +137,12 @@ void CWindowMain::InitializeUi() noexcept
     // 按钮 歌词
     m_BTLrc.Create({}, Dui::DES_VISIBLE | Dui::DES_NOTIFY_WND, 0,
         0, 0, CircleButtonSize, CircleButtonSize, nullptr, this);
-    m_BTLrc.SetUserIconSize(TRUE);
+    m_BTLrc.SetUserIconSize(true);
     SetPlayPanelButtonSimpleStyle(m_BTLrc);
     // 按钮 音量
     m_BTVol.Create({}, Dui::DES_VISIBLE | Dui::DES_NOTIFY_WND, 0,
         0, 0, CircleButtonSize, CircleButtonSize, nullptr, this);
-    m_BTVol.SetUserIconSize(TRUE);
+    m_BTVol.SetUserIconSize(true);
     SetPlayPanelButtonSimpleStyle(m_BTVol);
     // 标题栏
     m_TitleBar.Create({}, Dui::DES_VISIBLE, 0,

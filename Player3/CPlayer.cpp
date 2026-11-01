@@ -10,20 +10,20 @@ CPlayer::CPlayer() noexcept
 
 PlayResult CPlayer::PlayWorker(int idx) noexcept
 {
-    Stop(TRUE);
+    Stop(true);
     GetList()->PlySetCurrentItem(idx);
 
     const auto& e = m_pPlayList->FlAtAbsolutely(idx);
-    m_bActive = TRUE;
-    m_bPaused = FALSE;
+    m_bActive = true;
+    m_bPaused = false;
     if (!m_Bass.Open(e.rsFile.Data()))
     {
         m_dwLastHrOrBassErr = CBass::GetError();
-        m_bActive = FALSE;
+        m_bActive = false;
         return PlayResult::Bass;
     }
     m_Bass.TempoCreate();
-    m_Bass.Play(TRUE);
+    m_Bass.Play(true);
     m_lfCurrTime = 0;
     m_lfTotalTime = m_Bass.GetLength();
     m_Bass.SetSynchronousProcedure(BASS_SYNC_END | BASS_SYNC_ONETIME | BASS_SYNC_MIXTIME, 0,
@@ -90,18 +90,18 @@ void CPlayer::OnPlayEvent(const PLAY_EVT_PARAM& e) noexcept
     }
 }
 
-BOOL CPlayer::UpdateLyricLine() noexcept
+bool CPlayer::UpdateLyricLine() noexcept
 {
     if (!m_pLyric)
-        return FALSE;
+        return false;
     const auto idxNew = m_pLyric->MgTimeToLine((float)m_lfCurrTime, m_idxCurrLrc);
     if (m_idxCurrLrc != idxNew)
     {
         m_idxCurrLrc = idxNew;
-        return TRUE;
+        return true;
     }
     else
-        return FALSE;
+        return false;
 }
 
 PlayResult CPlayer::Play(int idx) noexcept
@@ -123,12 +123,12 @@ PlayResult CPlayer::PlayOrPause() noexcept
         {
         case BASS_ACTIVE_PLAYING:
             m_Bass.Pause();
-            m_bPaused = TRUE;
+            m_bPaused = true;
             GetEventChain().Emit({ PlayEvent::Pause });
             return PlayResult::Ok;
         case BASS_ACTIVE_PAUSED:
             m_Bass.Play();
-            m_bPaused = FALSE;
+            m_bPaused = false;
             GetEventChain().Emit({ PlayEvent::Resume });
             return PlayResult::Ok;
         }
@@ -142,7 +142,7 @@ PlayResult CPlayer::PlayOrPause() noexcept
     return PlayResult::Ok;
 }
 
-PlayResult CPlayer::Stop(BOOL bNoGap) noexcept
+PlayResult CPlayer::Stop(bool bNoGap) noexcept
 {
     if (!m_pPlayList)
         return PlayResult::NoPlayList;
@@ -152,14 +152,14 @@ PlayResult CPlayer::Stop(BOOL bNoGap) noexcept
     if (!bNoGap)
     {
         m_pBitmapCover.Clear();
-        m_bActive = FALSE;
+        m_bActive = false;
         m_EventChain.Emit({ PlayEvent::Stop });
         GetList()->PlySetCurrentItem(-1);
     }
     return PlayResult::Ok;
 }
 
-PlayResult CPlayer::Next(BOOL bNoLoop) noexcept
+PlayResult CPlayer::Next(bool bNoLoop) noexcept
 {
     if (!m_pPlayList)
         return PlayResult::NoPlayList;
@@ -217,13 +217,13 @@ PlayResult CPlayer::AutoNext() noexcept
         return Next();
     case AutoNextMode::List:
     {
-        const auto r = Next(TRUE);
+        const auto r = Next(true);
         if (r == PlayResult::ListEnd)
             return Stop();
         return r;
     }
     case AutoNextMode::SingleLoop:
-        m_Bass.Play(TRUE);
+        m_Bass.Play(true);
         return PlayResult::Ok;
     case AutoNextMode::Single:
         return Stop();

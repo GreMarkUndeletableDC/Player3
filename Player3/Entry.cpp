@@ -64,7 +64,7 @@ int APIENTRY wWinMain(
     const auto iDpi = eck::GetMonitorDpi(hMon);
     SIZE Size{ 940, 620 };
     eck::DpiScale(Size, iDpi);
-    const auto pt = eck::CalculateCenterWindowPosition(nullptr, Size.cx, Size.cy, FALSE);
+    const auto pt = eck::CalculateCenterWindowPosition(nullptr, Size.cx, Size.cy, false);
     pWnd->SetUserDpi(iDpi);
     pWnd->SetPresentMode(Dui::PresentMode::DCompositionSurface);
     //pWnd->DbgSetDrawDirtyRect(1);
@@ -74,7 +74,7 @@ int APIENTRY wWinMain(
         pt.x, pt.y, Size.cx, Size.cy, nullptr, 0);
     pWnd->Show(SW_SHOW);
 
-    //pWnd->LwShow(TRUE);
+    //pWnd->LwShow(true);
 
     MSG msg;
     while (GetMessageW(&msg, nullptr, 0, 0))

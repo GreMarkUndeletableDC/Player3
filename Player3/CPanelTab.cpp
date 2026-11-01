@@ -31,13 +31,13 @@ void CPanelTab::LcaGet(const LvIndex& idx, int idxCol,
 }
 
 void CPanelTab::LcaSet(const LvIndex& idx, int idxCol,
-    LvProperty eProp, std::any& Data, BOOL bMove) noexcept
+    LvProperty eProp, std::any& Data, bool bMove) noexcept
 {
     switch (eProp)
     {
     case LvProperty::SystemSelection:
     {
-        const auto b = std::any_cast<BOOL>(Data);
+        const auto b = std::any_cast<bool>(Data);
         if (b)
         {
             EVT_SELECT_CHANGE nm{ ELEN_PAGE_CHANGE };
@@ -90,16 +90,16 @@ LRESULT CPanelTab::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
         __super::OnEvent(uMsg, wParam, lParam);
         m_LAIcon.Create({}, Dui::DES_VISIBLE, 0,
             0, 0, GetWidth(), GetWidth(), this);
-        m_LAIcon.SetOnlyBitmap(TRUE);
+        m_LAIcon.SetOnlyBitmap(true);
         m_LAIcon.SetBackgroundMode(eck::ImageMode::CenterUniform);
         m_LAIcon.SetBackgroundBitmap(GetImageManager().AtlasGetD2D(AppImage::WindowLogo));
 
         m_LV.Create({}, Dui::DES_VISIBLE, 0,
             0, 0, 0, 0, this);
         m_LV.SetAdapter(this);
-        m_LV.SetNonImageListIcon(TRUE);
-        m_LV.SetFitImage(TRUE);
-        m_LV.GetController().SetClearSelectionInSpace(FALSE);
+        m_LV.SetNonImageListIcon(true);
+        m_LV.SetFitImage(true);
+        m_LV.GetController().SetClearSelectionInSpace(false);
 
         OnColorSchemeChanged();
         return 0;

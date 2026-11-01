@@ -232,15 +232,15 @@ private:
     LISTFILEHEADER_1* m_pHeader1{};
     LISTFILEHEADER_2* m_pHeader2{};
 public:
-    using FItemProcessor = std::function<BOOL(const LISTFILEITEM_1* pItem,
+    using FItemProcessor = std::function<bool(const LISTFILEITEM_1* pItem,
         PCWSTR pszName, PCWSTR pszFile, PCWSTR pszTitle,
         PCWSTR pszArtist, PCWSTR pszAlbum, PCWSTR pszGenre)>;
-    using FBookmarkProcessor = std::function<BOOL(const BOOKMARKITEM* pItem, PCWSTR pszName)>;
+    using FBookmarkProcessor = std::function<bool(const BOOKMARKITEM* pItem, PCWSTR pszName)>;
     ECK_DISABLE_COPY_MOVE_DEF_CONS(CPlayListFileReader)
 public:
     CPlayListFileReader(PCWSTR pszFile) { Open(pszFile); }
 
-    BOOL Open(PCWSTR pszFile);
+    bool Open(PCWSTR pszFile);
 
     void Load(CPlayList* pList);
 
@@ -274,7 +274,7 @@ private:
 public:
     ECK_DISABLE_COPY_MOVE(CPlayListFileWriter)
 public:
-    BOOL Open(PCWSTR pszFile, PlType eType);
+    bool Open(PCWSTR pszFile, PlType eType);
 
     void AddOrgItem(const PLDATA& Item, const LISTFILE_STRINFO& StrInfo);
 
@@ -293,5 +293,5 @@ public:
 
     void BeginBookMark();
 
-    BOOL End();
+    bool End();
 };

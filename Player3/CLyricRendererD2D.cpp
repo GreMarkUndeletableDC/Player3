@@ -77,7 +77,7 @@ void CLyricRendererD2D::LrDrawItem(const LRD_DRAW& Opt) noexcept
     if (!Item.bCacheValid)
     {
         auto& Item = m_vItem[Opt.idx];
-        Item.bCacheValid = TRUE;
+        Item.bCacheValid = true;
         Item.cxMax = std::max(Opt.cxMain, Opt.cxTranslation);
         {
             DWRITE_TEXT_METRICS tm;
@@ -117,7 +117,7 @@ void CLyricRendererD2D::LrDrawItem(const LRD_DRAW& Opt) noexcept
             x, 0.f,
             pPathGeometry.Self(),
             xDpi,
-            TRUE);
+            true);
 
         m_pDC->CreateFilledGeometryRealization(
             pPathGeometry.Get(),
@@ -136,7 +136,7 @@ void CLyricRendererD2D::LrDrawItem(const LRD_DRAW& Opt) noexcept
             const auto dxy = -Opt.cxyItemMargin * Opt.kAnSelBkg;
             eck::InflateRect(rc, dxy, dxy);
             Dui::SimpleStyle ssNull{ pEle->TmSimpleStyle(Opt.ss) };
-            ssNull.bBackArgb = ssNull.bBorderArgb = FALSE;
+            ssNull.bBackArgb = ssNull.bBorderArgb = false;
             ssNull.Back = ssNull.Border = Dui::IdTmInvalid;
 
             const auto ss = Dui::TmSsLerp(
@@ -175,7 +175,7 @@ void CLyricRendererD2D::LrDrawItem(const LRD_DRAW& Opt) noexcept
         const auto m = (Opt.fScale - 1.f) / (Opt.kMaxScale - 1.f);
 
         auto argb = Dui::TmSsLerpColor(
-            pEle->GetTheme().Get(), FALSE,
+            pEle->GetTheme().Get(), false,
             CVeLyric::IdCrText, CVeLyric::IdCrTextActive,
             1.f - m);
         if (!argb)
@@ -188,7 +188,7 @@ void CLyricRendererD2D::LrDrawItem(const LRD_DRAW& Opt) noexcept
         m_pDC->SetTransform(D2D1::Matrix3x2F::Scale(k, k, ptScale) * Mat);
         const auto m = (Opt.fScale - 1.f) / (Opt.kMaxScale - 1.f);
         auto argb = Dui::TmSsLerpColor(
-            pEle->GetTheme().Get(), FALSE,
+            pEle->GetTheme().Get(), false,
             CVeLyric::IdCrText, CVeLyric::IdCrTextActive,
             m);
         if (!argb)
@@ -218,13 +218,13 @@ void CLyricRendererD2D::LrSetViewSize(float cx, float cy) noexcept
         for (auto& e : m_vItem)
         {
             if (e.bMultiLine || e.cxMax > cx)
-                e.bCacheValid = FALSE;
+                e.bCacheValid = false;
         }
     else
         for (auto& e : m_vItem)
         {
             if (e.bMultiLine)
-                e.bCacheValid = FALSE;
+                e.bCacheValid = false;
         }
     __super::LrSetViewSize(cx, cy);
 }
@@ -237,5 +237,5 @@ void CLyricRendererD2D::LrDpiChanged(float fNewDpi) noexcept
 void CLyricRendererD2D::LrInvalidateCache() noexcept
 {
     for (auto& e : m_vItem)
-        e.bCacheValid = FALSE;
+        e.bCacheValid = false;
 }

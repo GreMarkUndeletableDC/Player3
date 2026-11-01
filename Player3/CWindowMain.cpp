@@ -26,7 +26,7 @@ EckInlineNdCe AppImage AutoNextModeToAppImage(AutoNextMode eMode) noexcept
     return AppImage::Circle;
 }
 
-BOOL CWindowMain::OnCreate(HWND hWnd, CREATESTRUCT* pcs) noexcept
+bool CWindowMain::OnCreate(HWND hWnd, CREATESTRUCT* pcs) noexcept
 {
     m_ImageMgr.Initialize(RdGetDC(), eck::PtcCurrent()->bAppDarkMode);
     m_ImageMgr.AtlasLoad();
@@ -86,11 +86,11 @@ BOOL CWindowMain::OnCreate(HWND hWnd, CREATESTRUCT* pcs) noexcept
     Dui::CColorCollection::UpdateAllAccentColor(TmGetAccentColor());
 
     OnColorSchemeChanged();
-    PageShow(Page::List, FALSE);
-    return TRUE;
+    PageShow(Page::List, false);
+    return true;
 }
 
-void CWindowMain::PageShow(Page ePage, BOOL bAnimate) noexcept
+void CWindowMain::PageShow(Page ePage, bool bAnimate) noexcept
 {
     __assume(ePage < Page::Max);
     const int idxShow = (int)ePage;
@@ -105,11 +105,11 @@ void CWindowMain::PageShow(Page ePage, BOOL bAnimate) noexcept
 
     m_LAPageTitle.SetText(CPanelTab::PageName[idxShow]);
     m_LAPageTitle.Invalidate();
-    m_vPage[idxShow]->SetVisible(TRUE);
+    m_vPage[idxShow]->SetVisible(true);
     for (int i = 0; i < idxShow; ++i)
-        m_vPage[i]->SetVisible(FALSE);
+        m_vPage[i]->SetVisible(false);
     for (int i = idxShow + 1; i < (int)Page::Max; ++i)
-        m_vPage[i]->SetVisible(FALSE);
+        m_vPage[i]->SetVisible(false);
 
     if (bAnimate)
     {
@@ -265,7 +265,7 @@ LRESULT CWindowMain::OnMessage(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
         break;
     case WM_SETTINGCHANGE:
     {
-        if (eck::MsgOnSettingChangeMainWindow(Handle, wParam, lParam, TRUE))
+        if (eck::MsgOnSettingChangeMainWindow(Handle, wParam, lParam, true))
         {
             m_ImageMgr.OnColorSchemeChanged(eck::PtcCurrent()->bAppDarkMode);
             OnColorSchemeChanged();
@@ -298,7 +298,7 @@ LRESULT CWindowMain::OnElementNotify(Dui::CElement* pEle, Dui::ELENMHDR* pnm) no
     case ELEN_PAGE_CHANGE:
     {
         const auto* const p = (CPanelTab::EVT_SELECT_CHANGE*)pnm;
-        PageShow((Page)p->idx, TRUE);
+        PageShow((Page)p->idx, true);
     }
     return 0;
 
@@ -390,7 +390,7 @@ void CWindowMain::TlTick(int ms) noexcept
         m_NormalPageContainer.CompUpdateCompositedRect();
         if (!bStillRunning)
             PpaEnd();
-        RdInvalidate(FALSE);
+        RdInvalidate(false);
     }
     if (m_pAnPage)
     {
@@ -409,12 +409,12 @@ void CWindowMain::TlTick(int ms) noexcept
     }
 }
 
-BOOL CWindowMain::TlIsValid() noexcept
+bool CWindowMain::TlIsValid() noexcept
 {
     return m_PlayPageAnimator.PpaIsActive() || !!m_pAnPage;
 }
 
-//void CWindowMain::LwShow(BOOL bShow)
+//void CWindowMain::LwShow(bool bShow)
 //{
 //    if (bShow)
 //    {
@@ -423,7 +423,7 @@ BOOL CWindowMain::TlIsValid() noexcept
 //        else
 //        {
 //            m_WndLrc.SetPresentMode(Dui::PresentMode::UpdateLayeredWindow);
-//            m_WndLrc.SetTransparent(TRUE);
+//            m_WndLrc.SetTransparent(true);
 //            m_WndLrc.SetUserDpi(GetUserDpi());
 //            m_WndLrc.Create(L"Player3 - Lyrics", WS_POPUP | WS_VISIBLE,
 //                WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST,
@@ -436,7 +436,7 @@ BOOL CWindowMain::TlIsValid() noexcept
 //            m_WndLrc.Show(SW_HIDE);
 //}
 //
-//BOOL CWindowMain::LwIsShowing()
+//bool CWindowMain::LwIsShowing()
 //{
 //    return m_WndLrc.IsValid() && m_WndLrc.IsVisible();
 //}
@@ -446,11 +446,11 @@ void CWindowMain::PpaStart() noexcept
     m_PlayPageAnimator.PpaStart();
     if (!m_PlayPageAnimator.PpaIsReverse())
     {
-        m_NormalPageContainer.SetVisible(TRUE);
-        m_PlayPanel.GetCoverElement().SetVisible(TRUE);
-        m_PlayPanel.SetVisible(TRUE);
+        m_NormalPageContainer.SetVisible(true);
+        m_PlayPanel.GetCoverElement().SetVisible(true);
+        m_PlayPanel.SetVisible(true);
     }
-    m_PagePlaying.SetVisible(TRUE);
+    m_PagePlaying.SetVisible(true);
     KctWake();
 }
 
@@ -462,11 +462,11 @@ void CWindowMain::PpaEnd() noexcept
         ~Dui::DES_BASE_BEGIN_END_PAINT);
     if (m_PlayPageAnimator.PpaIsReverse())
     {
-        m_NormalPageContainer.SetVisible(FALSE);
-        m_PlayPanel.SetVisible(FALSE);
+        m_NormalPageContainer.SetVisible(false);
+        m_PlayPanel.SetVisible(false);
     }
     else
-        m_PagePlaying.SetVisible(FALSE);
+        m_PagePlaying.SetVisible(false);
     m_PlayPageAnimator.PpaEnd();
 }
 
@@ -481,7 +481,7 @@ void CWindowMain::OnColorSchemeChanged() noexcept
     m_BTVol.SetIcon(m_ImageMgr.AtlasGetD2D(AppImage::Speaker));
     {
         auto& ss = m_BTPlay.TmSimpleStyle(Dui::CButton::SsNormal);
-        ss.bBackArgb = TRUE;
+        ss.bBackArgb = true;
         ss.Back = eck::PtcCurrent()->bAppDarkMode ?
             CrdPlayPauseButton : CrlPlayPauseButton;
     }

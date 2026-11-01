@@ -34,7 +34,7 @@ void CPlayListFileAdapter::LcaGet(const LvIndex& idx, int idxCol,
 }
 
 void CPlayListFileAdapter::LcaSet(const LvIndex& idx, int idxCol,
-    LvProperty eProp, std::any& Data, BOOL bMove) noexcept
+    LvProperty eProp, std::any& Data, bool bMove) noexcept
 {
     switch (eProp)
     {
@@ -118,7 +118,7 @@ void CPlayListItemAdapter::LcaGet(const LvIndex& idx, int idxCol,
 }
 
 void CPlayListItemAdapter::LcaSet(const LvIndex& idx, int idxCol,
-    LvProperty eProp, std::any& Data, BOOL bMove) noexcept
+    LvProperty eProp, std::any& Data, bool bMove) noexcept
 {
     switch (eProp)
     {

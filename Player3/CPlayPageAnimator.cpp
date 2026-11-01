@@ -30,18 +30,18 @@ void CPlayPageAnimator::PpaStart() noexcept
     EckCounter(4, i)
     {
         m_CornerCurve[i].Start(kBegin, kEnd, m_bCornerAnActive[i]);
-        m_bCornerAnActive[i] = TRUE;
+        m_bCornerAnActive[i] = true;
     }
-    m_bAnActive = TRUE;
+    m_bAnActive = true;
 }
 
 void CPlayPageAnimator::PpaEnd() noexcept
 {
-    m_bAnActive = FALSE;
+    m_bAnActive = false;
     RtlZeroMemory(m_bCornerAnActive, sizeof(m_bCornerAnActive));
 }
 
-BOOL CPlayPageAnimator::PpaTick(float ms) noexcept
+bool CPlayPageAnimator::PpaTick(float ms) noexcept
 {
     constexpr float MinimumDistance = 0.4f;
     constexpr float MaximumDuration = 700.f;
@@ -62,7 +62,7 @@ BOOL CPlayPageAnimator::PpaTick(float ms) noexcept
         MaximumDuration,
     };
     if (!(m_bAnActive = m_Curve.Tick((float)ms, MaximumDuration)))
-        return FALSE;
+        return false;
 
     const auto kOverlay = std::clamp(
         m_Curve.Time / OverlayOpacityDuration, 0.f, 1.f);
@@ -84,7 +84,7 @@ BOOL CPlayPageAnimator::PpaTick(float ms) noexcept
         { m_rcLarge.right, m_rcLarge.bottom },
     };
     const auto pDuration = m_bAnReverse ? DurationR : Duration;
-    BOOL bStillRunning{};
+    bool bStillRunning{};
     EckCounter(4, i)
     {
         m_bCornerAnActive[i] = m_CornerCurve[i].Tick((float)ms, pDuration[i]);
@@ -99,13 +99,13 @@ BOOL CPlayPageAnimator::PpaTick(float ms) noexcept
             {
                 if (fabs(ptLarge[i].x - pt[i].x) > MinimumDistance ||
                     fabs(ptLarge[i].y - pt[i].y) > MinimumDistance)
-                    bStillRunning = TRUE;
+                    bStillRunning = true;
             }
             else
             {
                 if (fabs(ptMini[i].x - pt[i].x) > MinimumDistance ||
                     fabs(ptMini[i].y - pt[i].y) > MinimumDistance)
-                    bStillRunning = TRUE;
+                    bStillRunning = true;
             }
     }
 

@@ -32,7 +32,7 @@ void CVeLyric::ScrAnimationCallback(const Dui::IScrollController::SCC_CALLBACK_D
             sv.GetDuration());
         if (sv.GetCurrentTime() >= sv.GetDuration())
         {
-            m_bEnlarging = FALSE;
+            m_bEnlarging = false;
             m_idxPrevAnItem = -1;
             m_fAnValue = m_kMaxScale;
         }
@@ -56,7 +56,7 @@ void CVeLyric::ScrAnimationCallback(const Dui::IScrollController::SCC_CALLBACK_D
         if (m_msScrollExpand >= DurationScrollExpand ||
             m_msScrollExpand <= 0.f)
         {
-            m_bScrollExpand = FALSE;
+            m_bScrollExpand = false;
             m_kScrollExpand = m_bSeEnlarging ? m_kMaxScale : 1.f;
             m_msScrollExpand = m_bSeEnlarging ? DurationScrollExpand : 0.f;
         }
@@ -68,14 +68,14 @@ void CVeLyric::ScrAnimationCallback(const Dui::IScrollController::SCC_CALLBACK_D
     Invalidate();
 }
 
-RcPtr<Dui::CTheme> CVeLyric::TmMakeDefaultTheme(BOOL bDark) noexcept
+RcPtr<Dui::CTheme> CVeLyric::TmMakeDefaultTheme(bool bDark) noexcept
 {
     auto p = Dui::CListView::TmMakeDefaultTheme(bDark);
     p->SetColorCollection(TmMakeDefaultColorCollection(bDark).Get());
     return p;
 }
 
-RcPtr<Dui::CColorCollection> CVeLyric::TmMakeDefaultColorCollection(BOOL bDark) noexcept
+RcPtr<Dui::CColorCollection> CVeLyric::TmMakeDefaultColorCollection(bool bDark) noexcept
 {
     auto p = bDark ?
         Dui::TmsMakeColorCollectionDark() :
@@ -93,17 +93,17 @@ RcPtr<Dui::CColorCollection> CVeLyric::TmMakeDefaultColorCollection(BOOL bDark) 
     return p;
 }
 
-const RcPtr<Dui::CTheme>& CVeLyric::TmDefaultTheme(BOOL bDark) noexcept
+const RcPtr<Dui::CTheme>& CVeLyric::TmDefaultTheme(bool bDark) noexcept
 {
-    static auto p1{ TmMakeDefaultTheme(TRUE) };
-    static auto p2{ TmMakeDefaultTheme(FALSE) };
+    static auto p1{ TmMakeDefaultTheme(true) };
+    static auto p2{ TmMakeDefaultTheme(false) };
     return bDark ? p1 : p2;
 }
 
-const RcPtr<Dui::CColorCollection>& CVeLyric::TmDefaultColorCollection(BOOL bDark) noexcept
+const RcPtr<Dui::CColorCollection>& CVeLyric::TmDefaultColorCollection(bool bDark) noexcept
 {
-    static auto p1{ TmMakeDefaultColorCollection(TRUE) };
-    static auto p2{ TmMakeDefaultColorCollection(FALSE) };
+    static auto p1{ TmMakeDefaultColorCollection(true) };
+    static auto p2{ TmMakeDefaultColorCollection(false) };
     return bDark ? p1 : p2;
 }
 
@@ -232,12 +232,12 @@ void CVeLyric::ItmInvalidate(int idx) noexcept
     Invalidate(ItmGetRect(idx));
 }
 
-void CVeLyric::MiBeginScrollExpand(BOOL bEnlarge) noexcept
+void CVeLyric::MiBeginScrollExpand(bool bEnlarge) noexcept
 {
     const auto bWake = !IsValid();
     if (!m_bScrollExpand)
     {
-        m_bScrollExpand = TRUE;
+        m_bScrollExpand = true;
         if (m_bSeEnlarging = bEnlarge)
             m_msScrollExpand = 0.f;
         else
@@ -250,7 +250,7 @@ void CVeLyric::MiBeginScrollExpand(BOOL bEnlarge) noexcept
 void CVeLyric::ItmDelayPrepare(int idxCenter, float dy) noexcept
 {
     float y;
-    m_bItemAnDelay = TRUE;// 马上要启动滚动条时间线，无需KctWake
+    m_bItemAnDelay = true;// 马上要启动滚动条时间线，无需KctWake
     m_bDelayScrollUp = (dy > 0.f);
     int i;
     const auto& Curr = m_vItem[idxCenter];
@@ -304,14 +304,14 @@ void CVeLyric::ItmDelayPrepare(int idxCenter, float dy) noexcept
 void CVeLyric::ItmDelayComplete() noexcept
 {
     m_idxDelayBegin = m_idxDelayEnd = -1;
-    m_bItemAnDelay = FALSE;
+    m_bItemAnDelay = false;
 }
 
-BOOL CVeLyric::ItmIsDelayEnd(int idx) noexcept
+bool CVeLyric::ItmIsDelayEnd(int idx) noexcept
 {
     const auto& e = m_vItem[idx];
     if (m_cCurrDelay < 0)
-        return TRUE;
+        return true;
     const auto dt = std::clamp(
         DurationItemDelay / m_cCurrDelay,
         DurationItemDelayMinimum,
@@ -354,14 +354,14 @@ LRESULT CVeLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
         if (idx != m_idxHot)
         {
             std::swap(idx, m_idxHot);
-            BOOL b{};
+            bool b{};
             if (idx >= 0)
                 b = m_vItem[idx].OnKillHot();
             if (m_idxHot >= 0)
                 b |= m_vItem[m_idxHot].OnSetHot();
             if (b)
             {
-                m_bAnItemBack = TRUE;
+                m_bAnItemBack = true;
                 GetWindow().KctWake();
             }
         }
@@ -380,7 +380,7 @@ LRESULT CVeLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
             {
                 if (m_vItem[idx].OnKillHot())
                 {
-                    m_bAnItemBack = TRUE;
+                    m_bAnItemBack = true;
                     GetWindow().KctWake();
                 }
             }
@@ -393,7 +393,7 @@ LRESULT CVeLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
         if (m_vItem.empty())
             break;
         if (!MiIsManualScroll())
-            MiBeginScrollExpand(TRUE);
+            MiBeginScrollExpand(true);
         ItmDelayComplete();
         ScrManualScrolling();
         m_SB.GetScrollView().OnMouseWheel2(float(-GET_WHEEL_DELTA_WPARAM(wParam) / WHEEL_DELTA));
@@ -424,7 +424,7 @@ LRESULT CVeLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
             {
                 if (m_vItem[i].bSelected)
                 {
-                    m_vItem[i].bSelected = FALSE;
+                    m_vItem[i].bSelected = false;
                     ItmInvalidate(i);
                 }
             }
@@ -432,7 +432,7 @@ LRESULT CVeLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
             {
                 if (!m_vItem[i].bSelected)
                 {
-                    m_vItem[i].bSelected = TRUE;
+                    m_vItem[i].bSelected = true;
                     ItmInvalidate(i);
                 }
             }
@@ -440,7 +440,7 @@ LRESULT CVeLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
             {
                 if (m_vItem[i].bSelected)
                 {
-                    m_vItem[i].bSelected = FALSE;
+                    m_vItem[i].bSelected = false;
                     ItmInvalidate(i);
                 }
             }
@@ -454,7 +454,7 @@ LRESULT CVeLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
             {
                 if (m_vItem[i].bSelected)
                 {
-                    m_vItem[i].bSelected = FALSE;
+                    m_vItem[i].bSelected = false;
                     ItmInvalidate(i);
                 }
             }
@@ -463,7 +463,7 @@ LRESULT CVeLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
         if (idx >= 0)
             if (!m_vItem[idx].bSelected)
             {
-                m_vItem[idx].bSelected = TRUE;
+                m_vItem[idx].bSelected = true;
                 ItmInvalidate(idx);
             }
     }
@@ -488,7 +488,7 @@ LRESULT CVeLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
             {
                 if (!m_vItem[i].bSelected)
                 {
-                    m_vItem[i].bSelected = TRUE;
+                    m_vItem[i].bSelected = true;
                     Invalidate();
                 }
             }
@@ -505,7 +505,7 @@ LRESULT CVeLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
             case Dui::ENC_SCROLL:
             {
                 if (!MiIsManualScroll())
-                    MiBeginScrollExpand(TRUE);
+                    MiBeginScrollExpand(true);
                 ItmDelayComplete();
                 ScrManualScrolling();
                 m_SB.GetScrollView().InterruptAnimation();
@@ -513,7 +513,7 @@ LRESULT CVeLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
                 ItmReCalculateTop();
                 Invalidate();
             }
-            return TRUE;
+            return true;
             }
         }
     }
@@ -633,7 +633,7 @@ HRESULT CVeLyric::LrcSetCurrentLine(int idxCurr) noexcept
     }
     else
     {
-        m_bEnlarging = TRUE;
+        m_bEnlarging = true;
         m_idxPrevAnItem = idxPrev;
         m_idxCurrAnItem = m_idxCurr;
         const auto& e = m_vItem[m_idxCurr];
@@ -662,9 +662,9 @@ HRESULT CVeLyric::LrcInitialize(RefPtr<Lyric::CLyric> pLyric) noexcept
     m_cCurrDelay = 0;
 
     m_fAnValue = 1.f;
-    m_bAnItemBack = FALSE;
-    m_bEnlarging = FALSE;
-    m_bScrollExpand = FALSE;
+    m_bAnItemBack = false;
+    m_bEnlarging = false;
+    m_bScrollExpand = false;
     m_msScrollExpand = 0.f;
     m_kScrollExpand = 1.f;
 
@@ -695,7 +695,7 @@ void CVeLyric::LrcClear() noexcept
     m_idxPrevAnItem = -1;
     m_idxCurrAnItem = -1;
     m_fAnValue = 1.f;
-    m_bEnlarging = FALSE;
+    m_bEnlarging = false;
     Invalidate();
 }
 
@@ -706,7 +706,7 @@ void CVeLyric::SetTextFormatTranslation(IDWriteTextFormat* pTf) noexcept
 
 void CVeLyric::TlTick(int iMs) noexcept
 {
-    BOOL bAn{};
+    bool bAn{};
     int i = (m_bDelayScrollUp ? 0 : (int)m_vItem.size() - 1);
     for (; i >= 0 && i < (int)m_vItem.size(); (m_bDelayScrollUp ? ++i : --i))
     {
@@ -716,10 +716,10 @@ void CVeLyric::TlTick(int iMs) noexcept
             e.bAnBack = e.ecBack.Tick((float)iMs, DurationSelectionBack);
             if (e.bAnBack &&
                 (e.bAnBackEnlarge ? e.ecBack.K < 0.01f : e.ecBack.K >= 0.99f))
-                e.bAnBack = FALSE;
+                e.bAnBack = false;
             ItmInvalidate(i);
             if (e.bAnBack)
-                bAn = TRUE;
+                bAn = true;
         }
         if (m_bItemAnDelay && ItmInDelayRange(i))
             if (ItmIsDelayEnd(i))
@@ -773,13 +773,13 @@ void CVeLyric::ScrAutoScrolling() noexcept
     {
         m_idxPrevAnItem = m_idxCurrAnItem;
         m_idxCurrAnItem = m_idxCurr;
-        m_bEnlarging = TRUE;
+        m_bEnlarging = true;
     }
     const auto& CurrItem = m_idxCurr < 0 ? m_vItem.front() : m_vItem[m_idxCurr];
     const auto dy = (CurrItem.yNoDelay + CurrItem.cy / 2.f) - ItmGetCurrentItemTarget();
     m_SB.GetScrollView().InterruptAnimation();
     m_SB.GetScrollView().SmoothScrollDelta(dy);
-    MiBeginScrollExpand(FALSE);
+    MiBeginScrollExpand(false);
     ItmDelayPrepare((m_idxCurr >= 0) ? m_idxCurr : 0, dy);
     GetWindow().KctWake();
 }
@@ -814,7 +814,7 @@ void CVeLyric::ItmLayout() noexcept
         auto& e = m_vItem[i];
         const auto& Line = m_pLyric->MgAtLine(i);
 
-        e.bCacheValid = TRUE;
+        e.bCacheValid = true;
         e.y = y;
         e.yNoDelay = y;
         e.cx = 0.f;
@@ -887,7 +887,7 @@ void CVeLyric::ItmLayout() noexcept
 void CVeLyric::ScrManualScrolling() noexcept
 {
     MiBeginDetect();
-    m_bEnlarging = FALSE;
+    m_bEnlarging = false;
     m_idxPrevAnItem = -1;
     m_fAnValue = m_kMaxScale;
 }
@@ -920,26 +920,26 @@ void CVeLyric::ScrFixItemPosition() noexcept
 }
 
 
-BOOL CVeLyric::ITEM::OnSetHot() noexcept
+bool CVeLyric::ITEM::OnSetHot() noexcept
 {
-    bAnBackEnlarge = TRUE;
+    bAnBackEnlarge = true;
     ecBack.Start(1.f, 0.f, bAnBack);
     if (!bAnBack)
     {
-        bAnBack = TRUE;
-        return TRUE;
+        bAnBack = true;
+        return true;
     }
-    return FALSE;
+    return false;
 }
 
-BOOL CVeLyric::ITEM::OnKillHot() noexcept
+bool CVeLyric::ITEM::OnKillHot() noexcept
 {
-    bAnBackEnlarge = FALSE;
+    bAnBackEnlarge = false;
     ecBack.Start(0.f, 1.f, bAnBack);
     if (!bAnBack)
     {
-        bAnBack = TRUE;
-        return TRUE;
+        bAnBack = true;
+        return true;
     }
-    return FALSE;
+    return false;
 }

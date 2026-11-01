@@ -53,7 +53,7 @@ LRESULT CPageMain::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
 
         m_LATest.Create({}, Dui::DES_VISIBLE, 0,
             0, 0, 400, 160, this);
-        m_LATest.SetOnlyBitmap(TRUE);
+        m_LATest.SetOnlyBitmap(true);
         m_Lyt.LobAddObject(
             {
                 .pObject = &m_LATest,

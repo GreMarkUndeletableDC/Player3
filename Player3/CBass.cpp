@@ -59,15 +59,15 @@ DWORD CBass::Open(PCWSTR pszFile, DWORD dwFlagsHS, DWORD dwFlagsHM, DWORD dwFlag
 {
     Close();
     constexpr DWORD dwCommFlags = BASS_SAMPLE_FLOAT | BASS_UNICODE;
-    DWORD h = BASS_StreamCreateFile(FALSE, pszFile, 0, 0, dwCommFlags | dwFlagsHS);
+    DWORD h = BASS_StreamCreateFile(false, pszFile, 0, 0, dwCommFlags | dwFlagsHS);
 
     m_eMusicType = MusicType::Invalid;
     if (!h && BASS_ErrorGetCode() == BASS_ERROR_FILEFORM)
     {
-        h = BASS_MusicLoad(FALSE, pszFile, 0, 0, dwCommFlags | dwFlagsHM, 0);
+        h = BASS_MusicLoad(false, pszFile, 0, 0, dwCommFlags | dwFlagsHM, 0);
         if (!h && BASS_ErrorGetCode() == BASS_ERROR_FILEFORM)
         {
-            h = BASS_MIDI_StreamCreateFile(FALSE, pszFile, 0, 0, dwCommFlags | dwFlagsHMIDI, 1);
+            h = BASS_MIDI_StreamCreateFile(false, pszFile, 0, 0, dwCommFlags | dwFlagsHMIDI, 1);
             if (h)
                 m_eMusicType = MusicType::Midi;
         }

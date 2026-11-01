@@ -73,9 +73,9 @@ LRESULT CVeMiniCover::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
     {
         if (!m_bHover)
         {
-            m_bHover = TRUE;
+            m_bHover = true;
             m_ec.Start(m_ec.K, AnCoverEndValue, m_bAnActive);
-            m_bAnActive = TRUE;
+            m_bAnActive = true;
             GetWindow().KctWake();
         }
     }
@@ -84,9 +84,9 @@ LRESULT CVeMiniCover::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
     {
         if (m_bHover)
         {
-            m_bHover = FALSE;
+            m_bHover = false;
             m_ec.Start(AnCoverEndValue, 0.f, m_bAnActive);
-            m_bAnActive = TRUE;
+            m_bAnActive = true;
             GetWindow().KctWake();
         }
     }
@@ -95,7 +95,7 @@ LRESULT CVeMiniCover::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
     case WM_LBUTTONDOWN:
     case WM_LBUTTONDBLCLK:
     {
-        m_bLBtnDown = TRUE;
+        m_bLBtnDown = true;
         SetCapture();
     }
     break;
@@ -103,7 +103,7 @@ LRESULT CVeMiniCover::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
     {
         if (m_bLBtnDown)
         {
-            m_bLBtnDown = FALSE;
+            m_bLBtnDown = false;
             ReleaseCapture();
             const auto& pt = LpPoint(lParam);
             if (eck::PointInRect(GetViewRect(), pt))

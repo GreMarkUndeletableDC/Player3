@@ -147,23 +147,23 @@ HRESULT CWindowMain::TblInitialize() noexcept
     return S_OK;
 }
 
-BOOL CWindowMain::TblOnCommand(WPARAM wParam) noexcept
+bool CWindowMain::TblOnCommand(WPARAM wParam) noexcept
 {
     if (HIWORD(wParam) != THBN_CLICKED)
-        return FALSE;
+        return false;
     switch (LOWORD(wParam))
     {
     case IDTBB_NEXT:
         App->Player().Next();
-        return TRUE;
+        return true;
     case IDTBB_PLAY:
         App->Player().PlayOrPause();
-        return TRUE;
+        return true;
     case IDTBB_PREV:
         App->Player().Previous();
-        return TRUE;
+        return true;
     }
-    return FALSE;
+    return false;
 }
 
 HRESULT CWindowMain::TblUpdateState() noexcept
@@ -261,10 +261,10 @@ HRESULT CWindowMain::SmtcInitialize() noexcept
                     switch (eBtn)
                     {
                     case WinMedia::SystemMediaTransportControlsButton::Play:
-                        App->Player().PlayOrPause(FALSE);
+                        App->Player().PlayOrPause(false);
                         break;
                     case WinMedia::SystemMediaTransportControlsButton::Pause:
-                        App->Player().PlayOrPause(TRUE);
+                        App->Player().PlayOrPause(true);
                         break;
                     case WinMedia::SystemMediaTransportControlsButton::Next:
                         App->Player().Next();

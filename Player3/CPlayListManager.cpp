@@ -1,7 +1,7 @@
 ﻿#include "pch.h"
 #include "CPlayListManager.h"
 
-void CPlayListManager::LoadList(std::wstring_view svPath, BOOL bClear) noexcept
+void CPlayListManager::LoadList(std::wstring_view svPath, bool bClear) noexcept
 {
     auto FnCallback = [&](eck::CFileEnumerator::TDefault& e) noexcept
         {

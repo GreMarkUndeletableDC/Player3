@@ -70,33 +70,33 @@ private:
 
     AutoNextMode m_eAutoNext{ AutoNextMode::ListLoop };
 
-    BOOLEAN m_bActive{};
-    BOOLEAN m_bPaused{};// 是否暂停
+    bool m_bActive{};
+    bool m_bPaused{};// 是否暂停
 
 
     PlayResult PlayWorker(int idx) noexcept;
 
     void OnPlayEvent(const PLAY_EVT_PARAM& e) noexcept;
 
-    BOOL UpdateLyricLine() noexcept;
+    bool UpdateLyricLine() noexcept;
 public:
     CPlayer() noexcept;
 
     PlayResult Play(int idx) noexcept;
     PlayResult PlayOrPause() noexcept;
-    PlayResult PlayOrPause(BOOL bPause) noexcept
+    PlayResult PlayOrPause(bool bPause) noexcept
     {
         if (bPause == m_bPaused)
             return PlayResult::Ok;
         return PlayOrPause();
     }
-    PlayResult Stop(BOOL bNoGap = FALSE) noexcept;
-    PlayResult Next(BOOL bNoLoop = FALSE) noexcept;
+    PlayResult Stop(bool bNoGap = false) noexcept;
+    PlayResult Next(bool bNoLoop = false) noexcept;
     PlayResult Previous() noexcept;
     PlayResult AutoNext() noexcept;
 
-    EckInlineNdCe BOOL IsPaused() const noexcept { return m_bPaused; }
-    EckInlineNdCe BOOL IsActive() const noexcept { return m_bActive; }
+    EckInlineNdCe bool IsPaused() const noexcept { return m_bPaused; }
+    EckInlineNdCe bool IsActive() const noexcept { return m_bActive; }
 
     // 秒
     EckInlineNdCe double GetCurrentTime() const noexcept { return m_lfCurrTime; }
@@ -116,7 +116,7 @@ public:
     EckInlineNdCe auto& GetMusicSimpleData() const noexcept { return m_MusicInfo; }
 
     AutoNextMode NextAutoNextMode() noexcept;
-    EckInlineNdCe BOOL IsRandom() const noexcept { return m_eAutoNext == AutoNextMode::Random; }
+    EckInlineNdCe bool IsRandom() const noexcept { return m_eAutoNext == AutoNextMode::Random; }
     EckInlineCe void SetAutoNextMode(AutoNextMode eMode) noexcept { m_eAutoNext = eMode; }
     EckInlineNdCe AutoNextMode GetAutoNextMode() const noexcept { return m_eAutoNext; }
 

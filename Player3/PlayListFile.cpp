@@ -3,12 +3,12 @@
 #include "CPlayList.h"
 
 
-BOOL CPlayListFileReader::Open(PCWSTR pszFile)
+bool CPlayListFileReader::Open(PCWSTR pszFile)
 {
     if (!NT_SUCCESS(m_File.Create(pszFile, FILE_OPEN, FILE_GENERIC_READ)))
-        return FALSE;
+        return false;
     if (!m_Map.Create(m_File.Get()))
-        return FALSE;
+        return false;
     const auto p = m_Map.Map();
 
     if (memcmp(p, "VLPL", 4) == 0)
@@ -16,24 +16,24 @@ BOOL CPlayListFileReader::Open(PCWSTR pszFile)
         m_pHeader0 = nullptr;
         m_pHeader1 = nullptr;
         m_pHeader2 = (LISTFILEHEADER_2*)p;
-        return TRUE;
+        return true;
     }
     else if (memcmp(p, "PNPL", 4) == 0)
     {
         m_pHeader0 = nullptr;
         m_pHeader1 = (LISTFILEHEADER_1*)p;
         m_pHeader2 = nullptr;
-        return TRUE;
+        return true;
     }
     else if (memcmp(p, "QKPL", 4) == 0)
     {
         m_pHeader0 = (LISTFILEHEADER_0*)p;
         m_pHeader1 = nullptr;
         m_pHeader2 = nullptr;
-        return TRUE;
+        return true;
     }
     else
-        return FALSE;
+        return false;
 }
 
 void CPlayListFileReader::Load(CPlayList* pList)
@@ -81,7 +81,7 @@ void CPlayListFileReader::Load(CPlayList* pList)
             r.SkipPointer(pItem);
             memcpy(&e.s, &pItem->s, sizeof(PLUPUREDATA));
             e.s.bMarked = pItem->s.bMarked;
-            e.s.bUpdated = TRUE;
+            e.s.bUpdated = true;
 
             e.rsName.Assign((PCWSTR)r.Data(), pItem->cchName);
             r += eck::CchToCbW(pItem->cchName);
@@ -123,7 +123,7 @@ void CPlayListFileReader::Load(CPlayList* pList)
 
             if (eck::IsBitSet(pItem->uFlags, QKLIF_BOOKMARK))
             {
-                e.s.bBookmark = TRUE;
+                e.s.bBookmark = true;
                 r += sizeof(COLORREF);
                 r += ((wcslen((PCWSTR)r.Data()) + 1) * sizeof(WCHAR));
                 r += ((wcslen((PCWSTR)r.Data()) + 1) * sizeof(WCHAR));
@@ -131,7 +131,7 @@ void CPlayListFileReader::Load(CPlayList* pList)
             else
             {
                 r += sizeof(COLORREF) + sizeof(WCHAR) * 2;
-                e.s.bBookmark = FALSE;
+                e.s.bBookmark = false;
             }
 
             if (m_pHeader0->dwVer == QKLFVER_2)
@@ -215,13 +215,13 @@ void CPlayListFileReader::ForBookmark(const FBookmarkProcessor& fnProcessor)
 
 
 
-BOOL CPlayListFileWriter::Open(PCWSTR pszFile, PlType eType)
+bool CPlayListFileWriter::Open(PCWSTR pszFile, PlType eType)
 {
     if (!NT_SUCCESS(m_File.Create(pszFile, FILE_OVERWRITE_IF, FILE_GENERIC_WRITE)))
-        return FALSE;
+        return false;
     m_File.SeekToBegin();
     m_File += sizeof(LISTFILEHEADER_1);
-    return TRUE;
+    return true;
 }
 
 void CPlayListFileWriter::AddOrgItem(const PLDATA& Item, const LISTFILE_STRINFO& StrInfo)
@@ -288,7 +288,7 @@ void CPlayListFileWriter::AddBookmark(const BOOKMARKITEM& Item, eck::CStringW& r
     WriteStringView(rsName.ToStringView());
 }
 
-BOOL CPlayListFileWriter::End()
+bool CPlayListFileWriter::End()
 {
     auto dwCurr = m_File.GetPosition();
     m_File.SeekToBegin() << m_Header;

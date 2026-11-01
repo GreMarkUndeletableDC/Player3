@@ -16,9 +16,9 @@ LRESULT CVeDesktopLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexce
         //	float y{}, cy;
         //	if (m_idxCurr % 2)
         //	{
-        //		cy = DrawLrcLine(m_idxCurr, y, FALSE);
+        //		cy = DrawLrcLine(m_idxCurr, y, false);
         //		if (m_idxCurr + 1 < GetLyric()->MgGetLineCount())
-        //			DrawLrcLine(m_idxCurr + 1, y + cy + m_cyLinePadding, TRUE);
+        //			DrawLrcLine(m_idxCurr + 1, y + cy + m_cyLinePadding, true);
         //	}
         //	else
         //	{
@@ -27,10 +27,10 @@ LRESULT CVeDesktopLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexce
         //			idx = m_idxCurr - 1;
 
         //		if (idx >= 0 && idx < GetLyric()->MgGetLineCount())
-        //			cy = DrawLrcLine(idx, y, FALSE);
+        //			cy = DrawLrcLine(idx, y, false);
         //		else
         //			cy = 0.f;
-        //		DrawLrcLine(m_idxCurr, y + cy + m_cyLinePadding, TRUE);
+        //		DrawLrcLine(m_idxCurr, y + cy + m_cyLinePadding, true);
         //	}
         //}
         //else

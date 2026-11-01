@@ -25,11 +25,11 @@ public:
         SsMaximum,
     };
 
-    static RcPtr<Dui::CTheme> TmMakeDefaultTheme(BOOL bDark) noexcept;
-    static RcPtr<Dui::CColorCollection> TmMakeDefaultColorCollection(BOOL bDark) noexcept;
+    static RcPtr<Dui::CTheme> TmMakeDefaultTheme(bool bDark) noexcept;
+    static RcPtr<Dui::CColorCollection> TmMakeDefaultColorCollection(bool bDark) noexcept;
 
-    static const RcPtr<Dui::CTheme>& TmDefaultTheme(BOOL bDark) noexcept;
-    static const RcPtr<Dui::CColorCollection>& TmDefaultColorCollection(BOOL bDark) noexcept;
+    static const RcPtr<Dui::CTheme>& TmDefaultTheme(bool bDark) noexcept;
+    static const RcPtr<Dui::CColorCollection>& TmDefaultColorCollection(bool bDark) noexcept;
 private:
     struct ITEM
     {
@@ -56,10 +56,10 @@ private:
         BITBOOL bAnBack : 1{};       // 正在运行项目热点背景动画
         BITBOOL bAnBackEnlarge : 1{};// 正在扩大，即鼠标已移入
 
-        // 如果有必要调用KctWake则返回TRUE
+        // 如果有必要调用KctWake则返回true
 
-        BOOL OnSetHot() noexcept;
-        BOOL OnKillHot() noexcept;
+        bool OnSetHot() noexcept;
+        bool OnKillHot() noexcept;
     };
 
     Dui::CScrollBar m_SB{};
@@ -99,13 +99,13 @@ private:
 
     eck::Alignment m_eAlignH{ eck::Alignment::Near };// 水平对齐
 
-    BOOLEAN m_bAnItemBack{};            // 正在运行项目点燃背景动画
-    BOOLEAN m_bEnlarging{};             // 正在放大当前歌词行
-    BOOLEAN m_bScrollExpand{};          // 由于用户滚动操作，所有歌词行都正在放大或缩小
-    BOOLEAN m_bSeEnlarging{};           // ScrollExpand的操作是否为放大
-    BOOLEAN m_bEnableItemAnDelay{};     // 启用项目错落动画
-    BOOLEAN m_bItemAnDelay{};           // 当前正在运行错落动画
-    BOOLEAN m_bDelayScrollUp{};         // 项目是否向上运动
+    bool m_bAnItemBack{};            // 正在运行项目点燃背景动画
+    bool m_bEnlarging{};             // 正在放大当前歌词行
+    bool m_bScrollExpand{};          // 由于用户滚动操作，所有歌词行都正在放大或缩小
+    bool m_bSeEnlarging{};           // ScrollExpand的操作是否为放大
+    bool m_bEnableItemAnDelay{};     // 启用项目错落动画
+    bool m_bItemAnDelay{};           // 当前正在运行错落动画
+    bool m_bDelayScrollUp{};         // 项目是否向上运动
 
     // 忽略前景颜色，因为他们由IdCrText*指定
     Dui::SimpleStyle m_Style[SsMaximum]
@@ -138,22 +138,22 @@ private:
     void ScrFixItemPosition() noexcept;
 
     void MiBeginDetect() noexcept;
-    EckInlineNdCe BOOL MiIsManualScroll() const noexcept { return m_tMouseIdle > 0; }
-    void MiBeginScrollExpand(BOOL bEnlarge) noexcept;
+    EckInlineNdCe bool MiIsManualScroll() const noexcept { return m_tMouseIdle > 0; }
+    void MiBeginScrollExpand(bool bEnlarge) noexcept;
 
     void ItmDelayPrepare(int idxCenter, float dy) noexcept;
     void ItmDelayComplete() noexcept;
-    EckInlineNdCe int ItmInDelayRange(int idx) const noexcept
+    EckInlineNdCe bool ItmInDelayRange(int idx) const noexcept
     {
         return idx >= m_idxDelayBegin && idx <= m_idxDelayEnd;
     }
-    EckInlineNdCe BOOL ItmIsDelaying() const noexcept
+    EckInlineNdCe bool ItmIsDelaying() const noexcept
     {
         return m_bItemAnDelay && m_idxDelayBegin >= 0 &&
             m_idxDelayEnd >= m_idxDelayBegin;
     }
 
-    BOOL ItmIsDelayEnd(int idx) noexcept;
+    bool ItmIsDelayEnd(int idx) noexcept;
 public:
     LRESULT OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept override;
 
@@ -167,10 +167,10 @@ public:
     int ItmHitTest(Kw::Vec2 pt) noexcept;
 
     void TlTick(int iMs) noexcept override;
-    BOOL TlIsValid() noexcept override { return m_bAnItemBack || m_bItemAnDelay; }
+    bool TlIsValid() noexcept override { return m_bAnItemBack || m_bItemAnDelay; }
     int TlGetCurrentInterval() const noexcept override { return m_msLastInterval; }
 
-    EckInlineNdCe BOOL IsEmpty() const noexcept { return m_vItem.empty(); }
+    EckInlineNdCe bool IsEmpty() const noexcept { return m_vItem.empty(); }
 
     EckInlineNdCe auto& TmSimpleStyle(UINT ss) const noexcept { return m_Style[ss]; }
     EckInlineNdCe auto& TmSimpleStyle(UINT ss) noexcept { return m_Style[ss]; }

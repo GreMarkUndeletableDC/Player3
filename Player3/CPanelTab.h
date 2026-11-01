@@ -33,7 +33,7 @@ private:
     void LcaGet(const LvIndex& idx, int idxCol,
         LvProperty eProp, std::any& Data) const noexcept override;
     void LcaSet(const LvIndex& idx, int idxCol,
-        LvProperty eProp, std::any& Data, BOOL bMove = FALSE) noexcept override;
+        LvProperty eProp, std::any& Data, bool bMove = false) noexcept override;
 
     void OnColorSchemeChanged() noexcept;
 public:

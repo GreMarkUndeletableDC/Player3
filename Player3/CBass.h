@@ -17,7 +17,7 @@ private:
     float m_fDefSpeed = 0.f;
     float m_fVolume = 1.f;
 public:
-    EckInline static BOOL Initialize(
+    EckInline static bool Initialize(
         int iDevice = -1,
         DWORD dwFreq = 44100,
         DWORD dwFlags = 0,
@@ -26,7 +26,7 @@ public:
         return BASS_Init(iDevice, dwFreq, dwFlags, hWnd, nullptr);
     }
 
-    EckInline static BOOL Free() noexcept { return BASS_Free(); }
+    EckInline static bool Free() noexcept { return BASS_Free(); }
 
     EckInline static DWORD GetVersion() noexcept { return BASS_GetVersion(); }
     EckInline static int GetError() noexcept { return BASS_ErrorGetCode(); }
@@ -44,22 +44,22 @@ public:
         DWORD dwFlagsHM = BASS_SAMPLE_FX | BASS_STREAM_DECODE | BASS_MUSIC_PRESCAN,
         DWORD dwFlagsHMIDI = BASS_SAMPLE_FX | BASS_STREAM_DECODE) noexcept;
 
-    EckInline BOOL Play(BOOL bReset = FALSE) const noexcept
+    EckInline bool Play(bool bReset = false) const noexcept
     {
         return BASS_ChannelPlay(m_hStream, bReset);
     }
 
-    EckInline BOOL Pause() const noexcept
+    EckInline bool Pause() const noexcept
     {
         return BASS_ChannelPause(m_hStream);
     }
 
-    EckInline BOOL Stop() const noexcept
+    EckInline bool Stop() const noexcept
     {
         return BASS_ChannelStop(m_hStream);
     }
 
-    EckInline BOOL SetVolume(float fVolume) noexcept
+    EckInline bool SetVolume(float fVolume) noexcept
     {
         m_fVolume = fVolume;
         return SetAttribute(BASS_ATTRIB_VOL, fVolume);
@@ -70,7 +70,7 @@ public:
         return GetAttribute(BASS_ATTRIB_VOL);
     }
 
-    EckInline BOOL SetSpeed(float fScale) const noexcept
+    EckInline bool SetSpeed(float fScale) const noexcept
     {
         return SetAttribute(BASS_ATTRIB_FREQ, fScale * m_fDefSpeed);
     }
@@ -82,20 +82,20 @@ public:
         return GetAttribute(BASS_ATTRIB_FREQ) / m_fDefSpeed;
     }
 
-    EckInline BOOL SetPosition(double fTime) const noexcept
+    EckInline bool SetPosition(double fTime) const noexcept
     {
         return BASS_ChannelSetPosition(m_hStream,
             BASS_ChannelSeconds2Bytes(m_hStream, fTime), BASS_POS_BYTE);
     }
 
-    EckInline BOOL SetAttribute(DWORD dwAttr, float f) const noexcept
+    EckInline bool SetAttribute(DWORD dwAttr, float f) const noexcept
     {
         return BASS_ChannelSetAttribute(m_hStream, dwAttr, f);
     }
 
     EckInline float GetAttribute(
         DWORD dwAttr,
-        _Out_opt_ BOOL* pbOk = nullptr) const noexcept
+        _Out_opt_ bool* pbOk = nullptr) const noexcept
     {
         float f{};
         const auto b = BASS_ChannelGetAttribute(m_hStream, dwAttr, &f);
@@ -158,7 +158,7 @@ public:
         return BASS_ChannelSetFX(m_hStream, dwType, iPriority);
     }
 
-    EckInline BOOL RemoveEffect(HFX hFx) const noexcept
+    EckInline bool RemoveEffect(HFX hFx) const noexcept
     {
         return BASS_ChannelRemoveFX(m_hStream, hFx);
     }

@@ -28,9 +28,9 @@ private:
     int m_idxCurrFlat{ -1 };
     int m_idxCurrRandom{ -1 };// m_vRandomMapping中的索引
 
-    BOOLEAN m_bSort{};
-    BOOLEAN m_bLazyInit{};
-    BOOLEAN m_bSearching{};
+    bool m_bSort{};
+    bool m_bLazyInit{};
+    bool m_bSearching{};
     PlType m_eType{};
 public:
     static RefPtr<CPlayList> New() noexcept { return RefPtr<CPlayList>::Make(); }
@@ -45,7 +45,7 @@ public:
     void LtmReserveIncrement(int cItem) noexcept { m_vFlat.reserve(m_vFlat.size() + cItem); }
 
     // 通常由列表管理器使用
-    void LtmMarkLazyInitialize() noexcept { m_bLazyInit = TRUE; }
+    void LtmMarkLazyInitialize() noexcept { m_bLazyInit = true; }
     void LtmEnsureLoaded() noexcept;
 
     // 从文件初始化列表内容，此函数不修改当前列表文件路径和名称
@@ -64,7 +64,7 @@ public:
 
     void FlDoSearch(std::wstring_view svKeyWord) noexcept;
     EckInlineNdCe int FlGetSearchResultCount() const noexcept { return (int)m_vSearch.Size(); }
-    EckInlineNdCe BOOL FlIsSearching() const noexcept { return m_bSearching; }
+    EckInlineNdCe bool FlIsSearching() const noexcept { return m_bSearching; }
     EckInlineNdCe int FlAtSearch(int idx) noexcept { return m_vSearch[idx]; }
     void FlExitSearch() noexcept;
     EckInlineNdCe int FlSearchIndexToRealIndex(int idx) noexcept
@@ -79,7 +79,7 @@ public:
     }
 
     // 当前列表是否被全局播放器选入
-    BOOL PlyIsSelected() noexcept;
+    bool PlyIsSelected() noexcept;
 
     EckInlineCe void PlySetCurrentItem(int idx) noexcept { m_idxCurrFlat = idx; }
     EckInlineNdCe int PlyGetCurrentItem() const noexcept { return m_idxCurrFlat; }

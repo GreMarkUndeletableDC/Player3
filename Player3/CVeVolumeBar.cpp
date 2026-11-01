@@ -72,7 +72,7 @@ LRESULT CVeVolumeBar::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
         m_TrackBar.SetTrackPosition(100);
         m_TrackBar.SetTrackSize(TrackBarTrackHeight);
         m_TrackBar.SetThumbSize(TrackBarThumbSize);
-        m_TrackBar.SetThumbTrack(TRUE);
+        m_TrackBar.SetThumbTrack(true);
     }
     return 0;
     case WM_DESTROY:
@@ -91,7 +91,7 @@ void CVeVolumeBar::ShowAnimation() noexcept
         m_ecShowing.Start(0.f, 1.f, m_bAnimating);
     else
         m_ecShowing.Start(1.f, 0.f, m_bAnimating);
-    m_bAnimating = TRUE;
+    m_bAnimating = true;
     GetWindow().KctWake();
 }
 
@@ -116,7 +116,7 @@ void CVeVolumeBar::TlTick(int ms) noexcept
     CompUpdateCompositedRect();
     const auto rcNew = GetWholeRectInClient();
     eck::UnionRect(rc, rc, rcNew);
-    GetWindow().RdInvalidate(rc, FALSE);
+    GetWindow().RdInvalidate(rc, false);
 
     if (!m_bAnimating)
     {

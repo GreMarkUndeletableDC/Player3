@@ -16,7 +16,7 @@ void CPlayList::LtmEnsureLoaded() noexcept
 {
     if (m_bLazyInit)
     {
-        m_bLazyInit = FALSE;
+        m_bLazyInit = false;
         LtmInitializeFromListFile(m_rsListFile.Data());
     }
 }
@@ -50,7 +50,7 @@ int CPlayList::FlInsertEmpty(int idx) noexcept
 
 void CPlayList::FlDoSearch(std::wstring_view svKeyWord) noexcept
 {
-    m_bSearching = TRUE;
+    m_bSearching = true;
     m_vSearch.Clear();
     if (svKeyWord.empty())
         return;
@@ -66,7 +66,7 @@ void CPlayList::FlDoSearch(std::wstring_view svKeyWord) noexcept
 
 void CPlayList::FlExitSearch() noexcept
 {
-    m_bSearching = FALSE;
+    m_bSearching = false;
     m_vSearch.Clear();
 }
 
@@ -86,7 +86,7 @@ void CPlayList::FlShuffleRandom() noexcept
     }
 }
 
-BOOL CPlayList::PlyIsSelected() noexcept
+bool CPlayList::PlyIsSelected() noexcept
 {
     return App->Player().GetList().Get() == this;
 }

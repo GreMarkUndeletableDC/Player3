@@ -26,12 +26,12 @@ public:
         CrdPlayPanelBackground = 0x50'000000,
         CrdMiniCoverMask = 0x30'000000;
 public:
-    static RcPtr<Dui::CTheme> TmMakeDefaultTheme(BOOL bDark) noexcept;
-    static RcPtr<Dui::CColorCollection> TmMakeDefaultColorCollection(BOOL bDark) noexcept;
+    static RcPtr<Dui::CTheme> TmMakeDefaultTheme(bool bDark) noexcept;
+    static RcPtr<Dui::CColorCollection> TmMakeDefaultColorCollection(bool bDark) noexcept;
     static RcPtr<Dui::CMetricCollection> TmMakeDefaultMetricCollection() noexcept;
 
-    static const RcPtr<Dui::CTheme>& TmDefaultTheme(BOOL bDark) noexcept;
-    static const RcPtr<Dui::CColorCollection>& TmDefaultColorCollection(BOOL bDark) noexcept;
+    static const RcPtr<Dui::CTheme>& TmDefaultTheme(bool bDark) noexcept;
+    static const RcPtr<Dui::CColorCollection>& TmDefaultColorCollection(bool bDark) noexcept;
     static const RcPtr<Dui::CMetricCollection>& TmDefaultMetricCollection() noexcept;
 
     LRESULT OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept override;

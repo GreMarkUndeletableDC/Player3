@@ -46,9 +46,9 @@ LRESULT CWindowLyric::OnMessage(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcep
     {
         if (m_bShowBk)
             break;
-        m_bShowBk = TRUE;
+        m_bShowBk = true;
         m_AnFade.Start(0.0f, 1.0f, m_bAnFade);
-        m_bAnFade = TRUE;
+        m_bAnFade = true;
         SetTimer(Handle, IDT_LRC_MOUSELEAVE, TE_LRC_MOUSELEAVE, nullptr);
         KctWake();
     }
@@ -83,10 +83,10 @@ LRESULT CWindowLyric::OnMessage(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcep
             GetCursorPos(&pt);
             if (!PtInRect(&rc, pt))
             {
-                m_bShowBk = FALSE;
+                m_bShowBk = false;
                 KillTimer(Handle, IDT_LRC_MOUSELEAVE);
                 m_AnFade.Start(1.0f, 0.0f, m_bAnFade);
-                m_bAnFade = TRUE;
+                m_bAnFade = true;
                 KctWake();
             }
         }
@@ -227,6 +227,6 @@ void CWindowLyric::TlTick(int iMs) noexcept
     if (m_bAnFade)
     {
         m_bAnFade = m_AnFade.Tick((float)iMs, 200);
-        RdInvalidate(FALSE);
+        RdInvalidate(false);
     }
 }

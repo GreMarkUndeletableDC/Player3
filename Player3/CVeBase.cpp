@@ -23,14 +23,14 @@ Dui::TmResult CPlayerTheme::Draw(
 }
 
 
-RcPtr<Dui::CTheme> CVeBase::TmMakeDefaultTheme(BOOL bDark) noexcept
+RcPtr<Dui::CTheme> CVeBase::TmMakeDefaultTheme(bool bDark) noexcept
 {
     auto p = Dui::TmMakeTheme<CPlayerTheme>(bDark);
     p->SetColorCollection(TmDefaultColorCollection(bDark).Get());
     return p;
 }
 
-RcPtr<Dui::CColorCollection> CVeBase::TmMakeDefaultColorCollection(BOOL bDark) noexcept
+RcPtr<Dui::CColorCollection> CVeBase::TmMakeDefaultColorCollection(bool bDark) noexcept
 {
     auto p = (bDark ? Dui::TmsMakeColorCollectionDark() : Dui::TmsMakeColorCollectionLight());
     if (bDark)
@@ -60,17 +60,17 @@ RcPtr<Dui::CMetricCollection> CVeBase::TmMakeDefaultMetricCollection() noexcept
     return p;
 }
 
-const RcPtr<Dui::CTheme>& CVeBase::TmDefaultTheme(BOOL bDark) noexcept
+const RcPtr<Dui::CTheme>& CVeBase::TmDefaultTheme(bool bDark) noexcept
 {
-    static auto p1{ TmMakeDefaultTheme(TRUE) };
-    static auto p2{ TmMakeDefaultTheme(FALSE) };
+    static auto p1{ TmMakeDefaultTheme(true) };
+    static auto p2{ TmMakeDefaultTheme(false) };
     return bDark ? p1 : p2;
 }
 
-const RcPtr<Dui::CColorCollection>& CVeBase::TmDefaultColorCollection(BOOL bDark) noexcept
+const RcPtr<Dui::CColorCollection>& CVeBase::TmDefaultColorCollection(bool bDark) noexcept
 {
-    static auto p1{ TmMakeDefaultColorCollection(TRUE) };
-    static auto p2{ TmMakeDefaultColorCollection(FALSE) };
+    static auto p1{ TmMakeDefaultColorCollection(true) };
+    static auto p2{ TmMakeDefaultColorCollection(false) };
     return bDark ? p1 : p2;
 }
 

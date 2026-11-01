@@ -18,7 +18,7 @@ private:
     void LcaGet(const LvIndex& idx, int idxCol,
         LvProperty eProp, std::any& Data) const noexcept override;
     void LcaSet(const LvIndex& idx, int idxCol,
-        LvProperty eProp, std::any& Data, BOOL bMove = FALSE) noexcept override;
+        LvProperty eProp, std::any& Data, bool bMove = false) noexcept override;
     void LcaColumnWidthChanged(int idxCol, float cxNew) noexcept override;
 public:
     EckInlineNdCe auto& operator[](size_t idx) noexcept { return m_vList[idx]; }
@@ -55,7 +55,7 @@ private:
     void LcaGet(const LvIndex& idx, int idxCol,
         LvProperty eProp, std::any& Data) const noexcept override;
     void LcaSet(const LvIndex& idx, int idxCol,
-        LvProperty eProp, std::any& Data, BOOL bMove = FALSE) noexcept override;
+        LvProperty eProp, std::any& Data, bool bMove = false) noexcept override;
     void LcaColumnWidthChanged(int idxCol, float cxNew) noexcept override;
 public:
     EckInlineNdCe auto& operator[](size_t idx) noexcept { return m_vItem[idx]; }
@@ -99,7 +99,7 @@ private:
 
     int m_cxIlPixel{}, m_cyIlPixel{};
 
-    BOOL m_bSearchItemEditEmpty{};
+    bool m_bSearchItemEditEmpty{};
 
     eck::CoroTask<void> PlLoadMetadata(
         RefPtr<CPlayList> pList,
