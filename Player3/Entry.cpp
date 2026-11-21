@@ -66,7 +66,7 @@ int APIENTRY wWinMain(
     eck::DpiScale(Size, iDpi);
     const auto pt = eck::CalculateCenterWindowPosition(nullptr, Size.cx, Size.cy, false);
     pWnd->SetUserDpi(iDpi);
-    pWnd->SetPresentMode(Dui::PresentMode::DCompositionSurface);
+    pWnd->RdSetPresentMode(Dui::PresentMode::DCompositionSurface);
     //pWnd->DbgSetDrawDirtyRect(1);
     constexpr DWORD Style = WS_POPUP | WS_VISIBLE | WS_CAPTION |
         WS_THICKFRAME | WS_MAXIMIZEBOX | WS_MINIMIZEBOX | WS_SYSMENU;

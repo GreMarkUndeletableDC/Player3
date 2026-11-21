@@ -110,6 +110,6 @@ bool CPlayPageAnimator::PpaTick(float ms) noexcept
     }
 
     eck::CalculateDistortMatrix(m_rcLarge, pt, *AtMatrixD2D());
-    eck::CalculateInverseDistortMatrix(m_rcLarge, pt, *AtMatrixD2DR());
+    eck::CalculateDistortMatrix(pt, m_rcLarge, *AtMatrixD2DR());
     return bStillRunning;
 }

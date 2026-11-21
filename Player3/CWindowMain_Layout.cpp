@@ -230,7 +230,7 @@ void CWindowMain::LayoutPlayPanel() noexcept
 
 void CWindowMain::UpdateButtonImageSize() noexcept
 {
-    constexpr Kw::Vec2 Size{ CircleButtonIconSize, CircleButtonIconSize };
+    constexpr Kw::Vector2 Size{ CircleButtonIconSize, CircleButtonIconSize };
     m_BTPrev.SetIconSize(Size);
     m_BTPlay.SetIconSize(Size);
     m_BTNext.SetIconSize(Size);

@@ -126,7 +126,7 @@ void CVeLyric::MiBeginDetect() noexcept
     m_tMouseIdle = T_MOUSEIDLEMAX;
 }
 
-int CVeLyric::ItmHitTest(Kw::Vec2 pt) noexcept
+int CVeLyric::ItmHitTest(Kw::Vector2 pt) noexcept
 {
     for (int i = m_idxTop; i < (int)m_vItem.size(); ++i)
     {

@@ -164,7 +164,7 @@ public:
 
     void SetTextFormatTranslation(IDWriteTextFormat* pTf) noexcept;
 
-    int ItmHitTest(Kw::Vec2 pt) noexcept;
+    int ItmHitTest(Kw::Vector2 pt) noexcept;
 
     void TlTick(int iMs) noexcept override;
     bool TlIsValid() noexcept override { return m_bAnItemBack || m_bItemAnDelay; }
