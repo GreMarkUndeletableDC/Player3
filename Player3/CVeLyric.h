@@ -47,10 +47,12 @@ private:
         float yNoDelay{};            // 没有延迟的情况下歌词行的Y坐标
 
         eck::EasingCurve<eck::Easing::FOutExpo> ecBack{};
-        float yAnDelayDst{};         // 目标位置
-        float yAnDelaySrc{};         // 起始位置
-        float msAnDelay{};           // 0~DurationDelay，延迟动画曲线用
-        float msDelay{};             // 0~DurationMaxItemDelay，已延迟时间，达到最大值时开始进行移动动画
+        float yAnDst{};
+        float dAnCarry{};            // 打断时相对旧目标的位移
+        float veAnCarry{};           // 打断时速度
+        float kAnDamping{};          // 新动画的阻尼系数
+        float msDelay{};             // 新动画的启动延迟
+        BITBOOL bAnDelay : 1{};
         BITBOOL bSelected : 1{};     // 选中
         BITBOOL bCacheValid : 1{};   // 文本布局是否有效
         BITBOOL bAnBack : 1{};       // 正在运行项目热点背景动画
@@ -83,13 +85,9 @@ private:
 
     int m_tMouseIdle{};
 
-    int m_idxDelayBegin{ -1 };
-    int m_idxDelayEnd{ -1 };
-    int m_idxDelaySavedEnd{ -1 };
-    int m_cCurrDelay{};
-
-    float m_yMinMaxDelayPos{};
-    float m_msItemAnDelay{ 200.f };     // 当前行发生更改时歌词行之间开始动画的延迟
+    float m_fAutoScrollTarget{};
+    float m_dItemDelayWave{};           // 新目标相对旧目标的位移
+    float m_msAnDelay{};                // 错落动画定时
     float m_cyLinePadding{ 10.f };      // 项目间距
     float m_kMaxScale{ 1.1f };          // 高亮行的缩放比例
     float m_cxyItemMargin{ 14.f };      // 项目边距
@@ -103,9 +101,7 @@ private:
     bool m_bEnlarging{};             // 正在放大当前歌词行
     bool m_bScrollExpand{};          // 由于用户滚动操作，所有歌词行都正在放大或缩小
     bool m_bSeEnlarging{};           // ScrollExpand的操作是否为放大
-    bool m_bEnableItemAnDelay{};     // 启用项目错落动画
-    bool m_bItemAnDelay{};           // 当前正在运行错落动画
-    bool m_bDelayScrollUp{};         // 项目是否向上运动
+    bool m_bAnItemDelay{};           // 当前正在运行错落动画
 
     // 忽略前景颜色，因为他们由IdCrText*指定
     Dui::SimpleStyle m_Style[SsMaximum]
@@ -117,8 +113,7 @@ private:
 
 
     void ItmReCalculateTop() noexcept;
-    // 返回项目底边加行间距，WM_PAINT使用此值判断重画终止位置
-    float ItmPaint(int idx) noexcept;
+    void ItmPaint(int idx) noexcept;
     int ItmIndexFromY(float y) const noexcept;
     void ItmLayout() noexcept;
     D2D1_RECT_F ItmGetRect(int idx) const noexcept
@@ -133,6 +128,7 @@ private:
 
     void ScrAnimationCallback(const Dui::IScrollController::SCC_CALLBACK_DATA& Data) noexcept;
     void ScrAutoScrolling() noexcept;
+    void ScrScrollToItem(int idx) noexcept;
     void ScrManualScrolling() noexcept;
     void ScrDoItemScroll(float fPos) noexcept;
     void ScrFixItemPosition() noexcept;
@@ -141,19 +137,8 @@ private:
     EckInlineNdCe bool MiIsManualScroll() const noexcept { return m_tMouseIdle > 0; }
     void MiBeginScrollExpand(bool bEnlarge) noexcept;
 
-    void ItmDelayPrepare(int idxCenter, float dy) noexcept;
-    void ItmDelayComplete() noexcept;
-    EckInlineNdCe bool ItmInDelayRange(int idx) const noexcept
-    {
-        return idx >= m_idxDelayBegin && idx <= m_idxDelayEnd;
-    }
-    EckInlineNdCe bool ItmIsDelaying() const noexcept
-    {
-        return m_bItemAnDelay && m_idxDelayBegin >= 0 &&
-            m_idxDelayEnd >= m_idxDelayBegin;
-    }
-
-    bool ItmIsDelayEnd(int idx) noexcept;
+    void ItmPrepareDelay(int idxCenter, float fPos) noexcept;
+    void ItmCancelDelay() noexcept;
 public:
     LRESULT OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept override;
 
@@ -167,7 +152,7 @@ public:
     int ItmHitTest(Kw::Vector2 pt) noexcept;
 
     void TlTick(int iMs) noexcept override;
-    bool TlIsValid() noexcept override { return m_bAnItemBack || m_bItemAnDelay; }
+    bool TlIsValid() noexcept override { return m_bAnItemBack || m_bAnItemDelay; }
     int TlGetCurrentInterval() const noexcept override { return m_msLastInterval; }
 
     EckInlineNdCe bool IsEmpty() const noexcept { return m_vItem.empty(); }

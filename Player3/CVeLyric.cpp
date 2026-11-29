@@ -9,13 +9,18 @@ enum
     T_MOUSEIDLEMAX = 4500,
 };
 
-constexpr inline float DurationSelectionBack{ 300.f };  // 歌词选中背景动画时长
-constexpr inline float DurationScrollExpand{ 200.f };   // 滚动展开动画时长
-constexpr inline float DurationDelay{ 500.f };          // 每个项目的延迟动画时长
+static constexpr float DurationSelectionBack{ 300.f };  // 歌词选中背景动画时长
+static constexpr float DurationScrollExpand{ 200.f };   // 滚动展开动画时长
+static constexpr float DurationDelay{ 500.f };          // 每个项目的延迟动画时长
 
-constexpr inline float DurationItemDelay{ 350.f };      // 基准延迟间隔，所有动画在此时间内启动完毕
-constexpr inline float DurationItemDelayMaximum{ 70.f };
-constexpr inline float DurationItemDelayMinimum{ 12.f };
+static constexpr float DurationItemDelay{ 350.f };      // 基准延迟间隔，所有动画在此时间内启动完毕
+static constexpr float DurationItemDelayMaximum{ 70.f };
+static constexpr float DurationItemDelayMinimum{ 12.f };
+static constexpr float ItemDelayEpsilon{ 0.25f };
+static constexpr float ItemBackAnimationEpsilon{ 0.01f };
+static constexpr float ItemDelayCoefficient{ 30.f };
+static constexpr float ItemDelayDamping{ 10.f };
+static constexpr float ItemDelayCarryRate{ ItemDelayDamping / DurationDelay };
 
 void CVeLyric::ScrAnimationCallback(const Dui::IScrollController::SCC_CALLBACK_DATA& Data) noexcept
 {
@@ -62,7 +67,13 @@ void CVeLyric::ScrAnimationCallback(const Dui::IScrollController::SCC_CALLBACK_D
         }
     }
 
-    ScrDoItemScroll(Data.fPos);
+    auto fPos = Data.fPos;
+    if (Data.bEndAnimation && m_bAnItemDelay)
+    {
+        m_SB.SetTrackPosition(m_fAutoScrollTarget);
+        fPos = sv.GetPosition();
+    }
+    ScrDoItemScroll(fPos);
 
     ItmReCalculateTop();
     Invalidate();
@@ -109,9 +120,11 @@ const RcPtr<Dui::CColorCollection>& CVeLyric::TmDefaultColorCollection(bool bDar
 
 void CVeLyric::ItmReCalculateTop() noexcept
 {
+    if (m_bAnItemDelay)
+        return;
     if (IsEmpty())
     {
-        m_idxTop = 0;
+        m_idxTop = -1;
         return;
     }
     m_idxTop = ItmIndexFromY(0.f);
@@ -128,7 +141,17 @@ void CVeLyric::MiBeginDetect() noexcept
 
 int CVeLyric::ItmHitTest(Kw::Vector2 pt) noexcept
 {
-    for (int i = m_idxTop; i < (int)m_vItem.size(); ++i)
+    if (m_bAnItemDelay)
+    {
+        for (int i = 0; i < (int)m_vItem.size(); ++i)
+        {
+            if (eck::PointInRect(ItmGetRect(i), pt))
+                return i;
+        }
+        return -1;
+    }
+
+    for (int i = std::max(m_idxTop, 0); i < (int)m_vItem.size(); ++i)
     {
         const auto rc = ItmGetRect(i);
         if (eck::PointInRect(rc, pt))
@@ -139,7 +162,7 @@ int CVeLyric::ItmHitTest(Kw::Vector2 pt) noexcept
     return -1;
 }
 
-float CVeLyric::ItmPaint(int idx) noexcept
+void CVeLyric::ItmPaint(int idx) noexcept
 {
     const auto& e = m_vItem[idx];
     LRD_DRAW Opt
@@ -194,37 +217,21 @@ float CVeLyric::ItmPaint(int idx) noexcept
             GetTextFormat().Get(),
             rc,
             GetWindow().CcSetBrushColor(D2D1::ColorF{
-                (ItmIsDelaying() && ItmInDelayRange(idx)) ?
-                D2D1::ColorF::Green : D2D1::ColorF::Red }));
+                e.bAnDelay ? D2D1::ColorF::Green : D2D1::ColorF::Red }));
     }
 #endif
-    return Opt.y + Opt.cy + m_cyLinePadding;
 }
 
 int CVeLyric::ItmIndexFromY(float y) const noexcept
 {
-    if (IsEmpty())
+    EckAssert(!m_bAnItemDelay);
+    const auto it = std::lower_bound(m_vItem.begin(), m_vItem.end(), y,
+        [=](const ITEM& r, float f) { return r.y - m_cyLinePadding < f; });
+    if (it == m_vItem.end())
         return -1;
-    if (m_bItemAnDelay)
-    {
-        for (int i = (int)m_vItem.size() - 1; i >= 0; --i)
-        {
-            if (y > m_vItem[i].y - m_cyLinePadding)
-                return i;
-        }
+    if (it == m_vItem.begin())
         return 0;
-    }
-    else
-    {
-        const auto it = std::lower_bound(m_vItem.begin(), m_vItem.end(), y,
-            [=](const ITEM& r, float f) { return r.y - m_cyLinePadding < f; });
-        if (it == m_vItem.end())
-            return -1;
-        if (it == m_vItem.begin())
-            return 0;
-        else
-            return (int)std::distance(m_vItem.begin(), it - 1);
-    }
+    return (int)std::distance(m_vItem.begin(), it - 1);
 }
 
 void CVeLyric::ItmInvalidate(int idx) noexcept
@@ -247,79 +254,75 @@ void CVeLyric::MiBeginScrollExpand(bool bEnlarge) noexcept
         GetWindow().KctWake();
 }
 
-void CVeLyric::ItmDelayPrepare(int idxCenter, float dy) noexcept
+void CVeLyric::ItmPrepareDelay(int idxCenter, float fPos) noexcept
 {
-    float y;
-    m_bItemAnDelay = true;// 马上要启动滚动条时间线，无需KctWake
-    m_bDelayScrollUp = (dy > 0.f);
-    int i;
-    const auto& Curr = m_vItem[idxCenter];
-    // 当前（含）以上
-    y = ItmGetCurrentItemTarget() - Curr.cy / 2.f + Curr.cy + m_cyLinePadding;
-    m_idxDelayBegin = 0;
-    m_cCurrDelay = 0;
-    for (int i = idxCenter; i >= 0; --i)
+    const auto dy = fPos - m_SB.GetTrackPosition();
+    if (dy == 0.f)
+        return;
+    const auto cItem = (int)m_vItem.size();
+    const auto cyView = GetHeight();
+    int idxBegin = idxCenter;
+    while (idxBegin > 0)
     {
-        ++m_cCurrDelay;
-        auto& e = m_vItem[i];
-        y -= (e.cy + m_cyLinePadding);
-        e.yAnDelayDst = y;
-        e.yAnDelaySrc = e.y;
-        e.msDelay = e.msAnDelay = 0.f;
-        if (y - m_cyLinePadding <= 0.f)
-        {
-            m_idxDelayBegin = i;
+        if (m_vItem[idxBegin].yNoDelay - dy < m_cyLinePadding)
             break;
-        }
+        --idxBegin;
     }
-    // 当前以下
-    y = Curr.yAnDelayDst + Curr.cy + m_cyLinePadding;
-    m_idxDelayEnd = (int)m_vItem.size() - 1;
-    for (i = idxCenter + 1; i < (int)m_vItem.size(); ++i)
+    int idxEnd = idxCenter;
+    while (idxEnd + 1 < cItem)
     {
-        ++m_cCurrDelay;
-        auto& e = m_vItem[i];
-        e.yAnDelayDst = y;
-        e.yAnDelaySrc = e.y;
-        e.msDelay = e.msAnDelay = 0.f;
-        y += (e.cy + m_cyLinePadding);
-        if (y >= GetHeight())
-        {
-            m_idxDelayEnd = i;
+        const auto& e = m_vItem[++idxEnd];
+        if (e.yNoDelay - dy + e.cy + m_cyLinePadding >= cyView)
             break;
-        }
     }
-    if (m_bDelayScrollUp)
-    {
-        m_yMinMaxDelayPos = m_vItem[m_idxDelayBegin].yAnDelaySrc;
-        m_idxDelaySavedEnd = m_idxDelayBegin;
-    }
-    else
-    {
-        m_yMinMaxDelayPos = m_vItem[m_idxDelayEnd].yAnDelaySrc;
-        m_idxDelaySavedEnd = m_idxDelayEnd;
-    }
-}
 
-void CVeLyric::ItmDelayComplete() noexcept
-{
-    m_idxDelayBegin = m_idxDelayEnd = -1;
-    m_bItemAnDelay = false;
-}
-
-bool CVeLyric::ItmIsDelayEnd(int idx) noexcept
-{
-    const auto& e = m_vItem[idx];
-    if (m_cCurrDelay < 0)
-        return true;
     const auto dt = std::clamp(
-        DurationItemDelay / m_cCurrDelay,
+        DurationItemDelay / (idxEnd - idxBegin + 1),
         DurationItemDelayMinimum,
         DurationItemDelayMaximum);
-    const auto i = m_bDelayScrollUp ?
-        idx - m_idxDelaySavedEnd :
-        m_idxDelaySavedEnd - idx;
-    return e.msDelay >= dt * i;
+    const auto dyWave =
+        (m_bAnItemDelay ? m_fAutoScrollTarget : m_SB.GetTrackPosition()) - fPos;
+    const auto kCarryDecay =
+        m_bAnItemDelay ? expf(-ItemDelayCarryRate * m_msAnDelay) : 0.f;
+    float y = -fPos;
+    for (int i = 0; i < cItem; ++i)
+    {
+        auto& e = m_vItem[i];
+        float vyCarry{};
+        if (e.bAnDelay)
+        {
+            const auto s = e.veAnCarry + ItemDelayCarryRate * e.dAnCarry;
+            vyCarry = (e.veAnCarry - ItemDelayCarryRate * m_msAnDelay * s) * kCarryDecay;
+            const auto q = e.kAnDamping * std::max(0.f, m_msAnDelay - e.msDelay);
+            vyCarry += m_dItemDelayWave * e.kAnDamping * q * expf(-q);
+        }
+
+        const auto k = std::clamp(i, idxBegin, idxEnd);
+        const auto j = dyWave < 0.f ? (k - idxBegin) : (idxEnd - k);
+        e.msDelay = dt * j;
+        e.kAnDamping = ItemDelayDamping / (DurationDelay + j * ItemDelayCoefficient);
+        e.yAnDst = y;
+        e.dAnCarry = e.y - (y - dyWave);
+        e.veAnCarry = vyCarry;
+        e.bAnDelay = true;
+        y += e.cy + m_cyLinePadding;
+    }
+    m_dItemDelayWave = dyWave;
+    m_msAnDelay = 0.f;
+    m_bAnItemDelay = true;
+}
+
+void CVeLyric::ItmCancelDelay() noexcept
+{
+    if (!m_bAnItemDelay)
+        return;
+    for (auto& e : m_vItem)
+    {
+        e.bAnDelay = false;
+        e.y = e.yNoDelay;
+    }
+    m_bAnItemDelay = false;
+    ItmReCalculateTop();
 }
 
 LRESULT CVeLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
@@ -333,10 +336,17 @@ LRESULT CVeLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
         if (m_idxTop >= 0 && !m_vItem.empty())
         {
             m_pRenderer->LrBeginDraw();
-            for (int i = m_idxTop; i < (int)m_vItem.size(); ++i)
+            const auto cy = GetHeight();
+            for (int i = m_bAnItemDelay ? 0 : m_idxTop; i < (int)m_vItem.size(); ++i)
             {
-                if (ItmPaint(i) > GetHeight())
-                    break;
+                const auto& e = m_vItem[i];
+                if (e.y >= cy)
+                {
+                    if (!m_bAnItemDelay)
+                        break;
+                }
+                else if (e.y + e.cy > 0.f)
+                    ItmPaint(i);
             }
             m_pRenderer->LrEndDraw();
         }
@@ -394,9 +404,12 @@ LRESULT CVeLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
             break;
         if (!MiIsManualScroll())
             MiBeginScrollExpand(true);
-        ItmDelayComplete();
+        const auto bDelay = m_bAnItemDelay;
+        ItmCancelDelay();
         ScrManualScrolling();
         m_SB.GetScrollView().OnMouseWheel2(float(-GET_WHEEL_DELTA_WPARAM(wParam) / WHEEL_DELTA));
+        if (bDelay)
+            Invalidate();
         GetWindow().KctWake();
     }
     return 0;
@@ -506,7 +519,7 @@ LRESULT CVeLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
             {
                 if (!MiIsManualScroll())
                     MiBeginScrollExpand(true);
-                ItmDelayComplete();
+                ItmCancelDelay();
                 ScrManualScrolling();
                 m_SB.GetScrollView().InterruptAnimation();
                 ScrDoItemScroll(m_SB.GetTrackPosition());
@@ -540,7 +553,7 @@ LRESULT CVeLyric::OnEvent(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
     {
         m_pRenderer->LrSetViewSize(GetWidth(), GetHeight());
 
-        ItmDelayComplete();
+        ItmCancelDelay();
         ItmLayout();
         Kw::Rect rc;
         rc.left = GetWidth() - m_SB.GetWidth();
@@ -636,12 +649,7 @@ HRESULT CVeLyric::LrcSetCurrentLine(int idxCurr) noexcept
         m_bEnlarging = true;
         m_idxPrevAnItem = idxPrev;
         m_idxCurrAnItem = m_idxCurr;
-        const auto& e = m_vItem[m_idxCurr];
-        const auto dy = (e.yNoDelay + e.cy / 2.f) - ItmGetCurrentItemTarget();
-        m_SB.GetScrollView().InterruptAnimation();
-        m_SB.GetScrollView().SmoothScrollDelta(dy);
-        ItmDelayPrepare(m_idxCurr, dy);
-        GetWindow().KctWake();
+        ScrScrollToItem(m_idxCurr);
     }
     return S_OK;
 }
@@ -651,15 +659,13 @@ HRESULT CVeLyric::LrcInitialize(RefPtr<Lyric::CLyric> pLyric) noexcept
     m_pLyric = pLyric;
     m_pRenderer->LrSetItemCount(m_pLyric->MgGetLineCount());
 
-    ItmDelayComplete();
+    ItmCancelDelay();
     m_idxTop = -1;
     m_idxHot = -1;
     m_idxMark = -1;
     m_idxCurr = -1;
     m_idxPrevAnItem = -1;
     m_idxCurrAnItem = -1;
-    m_idxDelaySavedEnd = -1;
-    m_cCurrDelay = 0;
 
     m_fAnValue = 1.f;
     m_bAnItemBack = false;
@@ -686,8 +692,10 @@ HRESULT CVeLyric::LrcInitialize(RefPtr<Lyric::CLyric> pLyric) noexcept
 
 void CVeLyric::LrcClear() noexcept
 {
+    m_SB.GetScrollView().InterruptAnimation();
     m_pLyric.Clear();
     m_vItem.clear();
+    m_bAnItemDelay = false;
     m_idxTop = -1;
     m_idxHot = -1;
     m_idxMark = -1;
@@ -704,67 +712,74 @@ void CVeLyric::SetTextFormatTranslation(IDWriteTextFormat* pTf) noexcept
     m_pTfTranslation = pTf;
 }
 
-void CVeLyric::TlTick(int iMs) noexcept
+void CVeLyric::TlTick(int ms) noexcept
 {
-    bool bAn{};
-    int i = (m_bDelayScrollUp ? 0 : (int)m_vItem.size() - 1);
-    for (; i >= 0 && i < (int)m_vItem.size(); (m_bDelayScrollUp ? ++i : --i))
+    if (m_bAnItemDelay)
+        m_msAnDelay += ms;
+    const auto kCarryDecay =
+        m_bAnItemDelay ? expf(-ItemDelayCarryRate * m_msAnDelay) : 0.f;
+    bool bAnBack{}, bAnDelay{};
+    EckCounter((int)m_vItem.size(), i)
     {
         auto& e = m_vItem[i];
         if (e.bAnBack)
         {
-            e.bAnBack = e.ecBack.Tick((float)iMs, DurationSelectionBack);
+            e.bAnBack = e.ecBack.Tick((float)ms, DurationSelectionBack);
             if (e.bAnBack &&
-                (e.bAnBackEnlarge ? e.ecBack.K < 0.01f : e.ecBack.K >= 0.99f))
+                (e.bAnBackEnlarge ?
+                    e.ecBack.K < ItemBackAnimationEpsilon :
+                    e.ecBack.K >= (1.f - ItemBackAnimationEpsilon)))
                 e.bAnBack = false;
             ItmInvalidate(i);
             if (e.bAnBack)
-                bAn = true;
+                bAnBack = true;
         }
-        if (m_bItemAnDelay && ItmInDelayRange(i))
-            if (ItmIsDelayEnd(i))
-            {
-                const auto j = m_bDelayScrollUp ?
-                    i - m_idxDelaySavedEnd :
-                    m_idxDelaySavedEnd - i;
+        if (e.bAnDelay)
+        {
+            // 打断时运动分为两部分
+            //   Carry指在打断瞬间从上一轮动画中继承的位置+速度
+            //   Wave指新目标带来的位移
+            // 设想一个瞬间：项目X当前在Y=140，上一轮动画目标为Y=100，
+            // 被当前动画打断，新目标为Y=40，在此瞬间：
+            //   Carry = 140 - 100 = 40，离旧目标还有40
+            //   Wave = 100 - 40 = 60，新旧目标距离60
+            // 则原有位置不变，开始时Wave速度为0（msDelay未被时钟衰减完毕），Carry速度不变，
+            // 总速度为Carry速度，随着时钟前进，Carry以固定的阻尼系数衰减至0，Wave的msDelay
+            // 计时完毕后从0开始加速
+            // 总体：当前位置 = 目标Y + Carry位移 + Wave位移
+            //
+            const auto s = e.veAnCarry + ItemDelayCarryRate * e.dAnCarry;
+            const auto dyCarry = (e.dAnCarry + s * m_msAnDelay) * kCarryDecay;
+            const auto q = e.kAnDamping * std::max(0.f, m_msAnDelay - e.msDelay);
+            const auto dyWave = -m_dItemDelayWave * (1.f + q) * expf(-q);
+            auto y = e.yAnDst + (dyCarry + dyWave);
 
-                e.msAnDelay += iMs;
-                auto k = eck::Easing::OutExpo(
-                    e.msAnDelay,
-                    0.f,
-                    1.f,
-                    DurationDelay + (j * 30));
-                if (fabs(e.y - e.yAnDelayDst) < 0.4f &&// 动画结束
-                    ((m_bDelayScrollUp ? m_idxDelayBegin : m_idxDelayEnd) == i))
-                {
-                    k = 1.f;
-                    e.msDelay = 0.f;
-                    e.msAnDelay = 0.f;
-                    if (m_bDelayScrollUp)
-                    {
-                        EckAssert(m_idxDelayBegin == i);
-                        ++m_idxDelayBegin;
-                    }
-                    else
-                    {
-                        EckAssert(m_idxDelayEnd == i);
-                        --m_idxDelayEnd;
-                    }
-                    if (m_idxDelayEnd < m_idxDelayBegin)
-                        ItmDelayComplete();
-                }
+            const auto t = eck::Absolute(dyWave) + eck::Absolute(dyCarry) +
+                eck::Absolute(s) * kCarryDecay / ItemDelayCarryRate;
+            if (eck::FloatEqual(e.yNoDelay, e.yAnDst, ItemDelayEpsilon) &&
+                t <= ItemDelayEpsilon)
+            {
+                e.bAnDelay = false;
+                y = e.yAnDst;
+            }
+            if (y != e.y)
+            {
                 auto rc = ItmGetRect(i);
-                e.y = e.yAnDelaySrc + (e.yAnDelayDst - e.yAnDelaySrc) * k;
+                e.y = y;
                 rc.top = std::min(rc.top, e.y);
                 rc.bottom = std::max(rc.bottom, e.y + e.cy);
-                Invalidate(rc);
+                if (rc.bottom > 0.f && rc.top < GetHeight())
+                    Invalidate(rc);
             }
-            else
-                e.msDelay += iMs;
+            bAnDelay |= e.bAnDelay;
+        }
     }
-    m_bAnItemBack = bAn;
-    if (m_bItemAnDelay)
+    m_bAnItemBack = bAnBack;
+    if (m_bAnItemDelay && !bAnDelay)
+    {
+        m_bAnItemDelay = false;
         ItmReCalculateTop();
+    }
 }
 
 void CVeLyric::ScrAutoScrolling() noexcept
@@ -775,12 +790,23 @@ void CVeLyric::ScrAutoScrolling() noexcept
         m_idxCurrAnItem = m_idxCurr;
         m_bEnlarging = true;
     }
-    const auto& CurrItem = m_idxCurr < 0 ? m_vItem.front() : m_vItem[m_idxCurr];
-    const auto dy = (CurrItem.yNoDelay + CurrItem.cy / 2.f) - ItmGetCurrentItemTarget();
-    m_SB.GetScrollView().InterruptAnimation();
-    m_SB.GetScrollView().SmoothScrollDelta(dy);
     MiBeginScrollExpand(false);
-    ItmDelayPrepare((m_idxCurr >= 0) ? m_idxCurr : 0, dy);
+    ScrScrollToItem(m_idxCurr < 0 ? 0 : m_idxCurr);
+}
+
+void CVeLyric::ScrScrollToItem(int idx) noexcept
+{
+    const auto& e = m_vItem[idx];
+    auto& sv = m_SB.GetScrollView();
+    const auto fPos = sv.GetPosition();
+    const auto dy = (e.yNoDelay + e.cy / 2.f) - ItmGetCurrentItemTarget();
+    const auto fTarget = sv.IsValid() ?
+        std::clamp(fPos + dy, sv.GetMinimum(), sv.GetMaxWithPage()) : sv.GetMinimum();
+    if (!m_bAnItemDelay || fTarget != m_fAutoScrollTarget)
+        ItmPrepareDelay(idx, fTarget);
+    m_fAutoScrollTarget = fTarget;
+    sv.InterruptAnimation();
+    sv.SmoothScrollDelta(fTarget - fPos);
     GetWindow().KctWake();
 }
 
@@ -895,28 +921,20 @@ void CVeLyric::ScrManualScrolling() noexcept
 void CVeLyric::ScrDoItemScroll(float fPos) noexcept
 {
     float y = -fPos;
-    auto& Front = m_vItem.front();
-    Front.yNoDelay = y;
-    if (!(m_bItemAnDelay && ItmInDelayRange(0)))
-        Front.y = y;
-    for (int i = 1; i < (int)m_vItem.size(); ++i)
+    for (auto& e : m_vItem)
     {
-        const auto& Prev = m_vItem[i - 1];
-        y += (Prev.cy + m_cyLinePadding);
-        if (!(m_bItemAnDelay && ItmInDelayRange(i)))
-            m_vItem[i].y = y;
-        m_vItem[i].yNoDelay = y;
+        if (!e.bAnDelay)
+            e.y = y;
+        e.yNoDelay = y;
+        y += e.cy + m_cyLinePadding;
     }
 }
 
 void CVeLyric::ScrFixItemPosition() noexcept
 {
-    const auto& e = m_vItem.front();
-    const auto iRealPos = (int)-e.y;
-    if (iRealPos < m_SB.GetMinimum())
-        ScrDoItemScroll(m_SB.GetTrackPosition());
-    else if (iRealPos > m_SB.GetScrollView().GetMaxWithPage())
-        ScrDoItemScroll(m_SB.GetTrackPosition());
+    const auto fPos = m_SB.GetTrackPosition();
+    if (-m_vItem.front().y != fPos)
+        ScrDoItemScroll(fPos);
 }
 
 
