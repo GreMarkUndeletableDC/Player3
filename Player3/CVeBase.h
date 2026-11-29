@@ -14,14 +14,14 @@ public:
     constexpr static ARGB
         CrlVolumeBarBackground = 0xA0'FFFFFF,
         CrlVolumeBarBorder = Dui::CrlBorder,
-        CrlPalyPageMask = 0x20'FFFFFF,
+        CrlPalyPageMask = 0x90'FFFFFF,
         CrlTabPanelBackground = 0xA0'FFFFFF,
         CrlPlayPanelBackground = 0xA0'FFFFFF,
         CrlMiniCoverMask = 0x40'FFFFFF;
     constexpr static ARGB
         CrdVolumeBarBackground = 0x50'000000,
         CrdVolumeBarBorder = Dui::CrdBorder,
-        CrdPalyPageMask = 0x30'000000,
+        CrdPalyPageMask = 0xA0'000000,
         CrdTabPanelBackground = 0x50'000000,
         CrdPlayPanelBackground = 0x50'000000,
         CrdMiniCoverMask = 0x30'000000;

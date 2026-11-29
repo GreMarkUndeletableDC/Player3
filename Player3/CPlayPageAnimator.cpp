@@ -18,6 +18,11 @@ void CPlayPageAnimator::PostRender(Dui::COMP_RENDER_INFO& cri) noexcept
             GetOpacity(),
             GetInterpolationMode(),
             AtMatrixD2D());
+
+        auto cr = eck::ArgbToD2DColorF(m_crOverlay);
+        cr.a *= (1.f - GetOpacity());
+        const auto pBrush = GetElement()->GetWindow().CcSetBrushColor(cr);
+        cri.pDC->FillRectangle(cri.rcDst, pBrush);
     }
 }
 
@@ -68,15 +73,15 @@ bool CPlayPageAnimator::PpaTick(float ms) noexcept
         m_Curve.Time / OverlayOpacityDuration, 0.f, 1.f);
     SetOpacity(m_bAnReverse ? (1.f - kOverlay) : kOverlay);
 
-    D2D1_POINT_2F pt[4];
-    const D2D1_POINT_2F ptMini[]
+    Kw::Vector2 pt[4];
+    const Kw::Vector2 ptMini[]
     {
         { m_rcMini.left,   m_rcMini.top     },
         { m_rcMini.right,  m_rcMini.top     },
         { m_rcMini.left,   m_rcMini.bottom  },
         { m_rcMini.right,  m_rcMini.bottom  },
     };
-    const D2D1_POINT_2F ptLarge[]
+    const Kw::Vector2 ptLarge[]
     {
         { m_rcLarge.left,  m_rcLarge.top    },
         { m_rcLarge.right, m_rcLarge.top    },
@@ -88,28 +93,24 @@ bool CPlayPageAnimator::PpaTick(float ms) noexcept
     EckCounter(4, i)
     {
         m_bCornerAnActive[i] = m_CornerCurve[i].Tick((float)ms, pDuration[i]);
-        eck::CalculatePointFromLineScale(
-            ptMini[i].x, ptMini[i].y,
-            ptLarge[i].x, ptLarge[i].y,
-            m_CornerCurve[i].K,
-            pt[i].x, pt[i].y);
+        pt[i] = eck::PointFromLineScale(ptMini[i], ptLarge[i], m_CornerCurve[i].K);
 
         if (m_bCornerAnActive[i])
             if (m_bAnReverse)
             {
-                if (fabs(ptLarge[i].x - pt[i].x) > MinimumDistance ||
-                    fabs(ptLarge[i].y - pt[i].y) > MinimumDistance)
+                if (eck::Absolute(ptLarge[i].x - pt[i].x) > MinimumDistance ||
+                    eck::Absolute(ptLarge[i].y - pt[i].y) > MinimumDistance)
                     bStillRunning = true;
             }
             else
             {
-                if (fabs(ptMini[i].x - pt[i].x) > MinimumDistance ||
-                    fabs(ptMini[i].y - pt[i].y) > MinimumDistance)
+                if (eck::Absolute(ptMini[i].x - pt[i].x) > MinimumDistance ||
+                    eck::Absolute(ptMini[i].y - pt[i].y) > MinimumDistance)
                     bStillRunning = true;
             }
     }
 
-    eck::CalculateDistortMatrix(m_rcLarge, pt, *AtMatrixD2D());
-    eck::CalculateDistortMatrix(pt, m_rcLarge, *AtMatrixD2DR());
+    eck::CalculateDistortMatrix(ptLarge, pt, *AtMatrix());
+    eck::CalculateDistortMatrix(pt, ptLarge, *AtMatrixR());
     return bStillRunning;
 }

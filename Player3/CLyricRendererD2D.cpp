@@ -60,7 +60,7 @@ void CLyricRendererD2D::LrSetItemCount(int cItems) noexcept
 void CLyricRendererD2D::LrDrawItem(const LRD_DRAW& Opt) noexcept
 {
     EckAssert(Opt.idx >= 0 && Opt.idx < (int)m_vItem.size());
-    const auto& Item = m_vItem[Opt.idx];
+    auto& Item = m_vItem[Opt.idx];
 
     D2D1_POINT_2F ptScale{};
     ptScale.y = Opt.cy / 2.f - Opt.cxyItemMargin;
@@ -76,7 +76,6 @@ void CLyricRendererD2D::LrDrawItem(const LRD_DRAW& Opt) noexcept
 
     if (!Item.bCacheValid)
     {
-        auto& Item = m_vItem[Opt.idx];
         Item.bCacheValid = true;
         Item.cxMax = std::max(Opt.cxMain, Opt.cxTranslation);
         {

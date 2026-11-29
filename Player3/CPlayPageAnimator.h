@@ -10,10 +10,12 @@ private:
     eck::EasingCurve<eck::Easing::FOutExpo> m_CornerCurve[4]{};
     D2D1_RECT_F m_rcMini{};
     D2D1_RECT_F m_rcLarge{};
+    ARGB m_crOverlay{};
 public:
     void PostRender(Dui::COMP_RENDER_INFO& cri) noexcept override;
 
     void SetOverlayBitmap(const Dui::CBitmap& Bitmap) noexcept { m_BitmapOverlay = Bitmap; }
+    void SetOverlayColor(ARGB cr) noexcept { m_crOverlay = cr; }
 
     EckInlineNdCe bool PpaIsActive() const noexcept { return m_bAnActive; }
     EckInlineNdCe bool PpaIsReverse() const noexcept { return m_bAnReverse; }
