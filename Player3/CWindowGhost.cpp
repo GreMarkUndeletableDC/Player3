@@ -9,7 +9,7 @@ LRESULT CWindowGhost::OnMessage(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcep
     {
     case WM_CREATE:
     {
-        constexpr bool b{ true };
+        constexpr BOOL b{ true };
         DwmSetWindowAttribute(Handle, DWMWA_HAS_ICONIC_BITMAP, &b, sizeof(b));
         DwmSetWindowAttribute(Handle, DWMWA_FORCE_ICONIC_REPRESENTATION, &b, sizeof(b));
 
