@@ -41,7 +41,6 @@
 #include <windows.media.h>
 #include <SystemMediaTransportControlsInterop.h>
 #include <shcore.h>
-
 #include <lmcons.h>
 #include <d2d1_2.h>
 

@@ -360,29 +360,34 @@ HRESULT CWindowMain::SmtcUpdateDisplay() noexcept
     if (pProp3)
         pProp3->put_AlbumTrackCount(mi.cTotalTrack);
 
-    ComPtr<IStream> pPictureStream;
-    mi.GetMainCover()->CreateStream(pPictureStream.Self(), true);
+    if (const auto pPicture = mi.GetMainCover())
+    {
+        ComPtr<IStream> pPictureStream;
+        hr = pPicture->CreateStream(pPictureStream.Self(), true);
+        if (FAILED(hr))
+            return hr;
 
-    ComPtr<ws::Streams::IRandomAccessStream> pRandomStream;
-    hr = CreateRandomAccessStreamOverStream(
-        pPictureStream.Get(),
-        BSOS_DEFAULT,
-        IID_PPV_ARGS(&pRandomStream));
-    if (FAILED(hr))
-        return hr;
+        ComPtr<ws::Streams::IRandomAccessStream> pRandomStream;
+        hr = CreateRandomAccessStreamOverStream(
+            pPictureStream.Get(),
+            BSOS_DEFAULT,
+            IID_PPV_ARGS(&pRandomStream));
+        if (FAILED(hr))
+            return hr;
 
-    ComPtr<ws::Streams::IRandomAccessStreamReference> pStreamRef;
-    hr = m_pStreamFactory->CreateFromStream(pRandomStream.Get(), &pStreamRef);
-    if (FAILED(hr))
-        return hr;
+        ComPtr<ws::Streams::IRandomAccessStreamReference> pStreamRef;
+        hr = m_pStreamFactory->CreateFromStream(pRandomStream.Get(), &pStreamRef);
+        if (FAILED(hr))
+            return hr;
 
-    hr = pUpdater->put_Thumbnail(pStreamRef.Get());
-    if (FAILED(hr))
-        return hr;
+        hr = pUpdater->put_Thumbnail(pStreamRef.Get());
+        if (FAILED(hr))
+            return hr;
 
-    hr = pUpdater->Update();
-    if (FAILED(hr))
-        return hr;
+        hr = pUpdater->Update();
+        if (FAILED(hr))
+            return hr;
+    }
     return S_OK;
 }
 
