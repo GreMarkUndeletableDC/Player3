@@ -13,7 +13,7 @@ LRESULT CWindowGhost::OnMessage(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcep
         DwmSetWindowAttribute(Handle, DWMWA_HAS_ICONIC_BITMAP, &b, sizeof(b));
         DwmSetWindowAttribute(Handle, DWMWA_FORCE_ICONIC_REPRESENTATION, &b, sizeof(b));
 
-        const auto ptc = eck::PtcCurrent();
+        const auto ptc = eck::TcCurrent();
         EckCheckBool(!ptc->hGhost);
         ptc->hGhost = Handle;
     }

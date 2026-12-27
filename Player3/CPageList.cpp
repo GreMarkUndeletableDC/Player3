@@ -321,9 +321,10 @@ HRESULT CPageList::OnMenuAddFile(CPlayList* pList, int idxInsert) noexcept
     };
     pfod->SetFileTypes(ARRAYSIZE(Filter), Filter);
 
-    eck::PtcCurrent()->bEnableDarkModeHook = false;
+    const auto ptc = eck::TcCurrent();
+    ptc->bEnableDarkModeHook = false;
     pfod->Show(GetWindow().Handle);
-    eck::PtcCurrent()->bEnableDarkModeHook = true;
+    ptc->bEnableDarkModeHook = true;
     ComPtr<IShellItemArray> psia;
     hr = pfod->GetResults(&psia);
     if (FAILED(hr))

@@ -28,7 +28,7 @@ EckInlineNdCe AppImage AutoNextModeToAppImage(AutoNextMode eMode) noexcept
 
 bool CWindowMain::OnCreate(HWND hWnd, CREATESTRUCT* pcs) noexcept
 {
-    m_ImageMgr.Initialize(RdGetDC(), eck::PtcCurrent()->bAppDarkMode);
+    m_ImageMgr.Initialize(RdGetDC(), eck::TcCurrent()->bAppDarkMode);
     m_ImageMgr.AtlasLoad();
     m_ImageMgr.AtlasRealize();
     m_ImageMgr.CoverLoad();
@@ -232,15 +232,18 @@ LRESULT CWindowMain::OnMessage(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
 
     case WM_NCCALCSIZE:
     {
-        const auto cxFrame = eck::DaGetSystemMetrics(SM_CXFRAME, GetWindowDpi());
-        const auto cyFrame = eck::DaGetSystemMetrics(SM_CYFRAME, GetWindowDpi());
-        const auto cxPadded = eck::DaGetSystemMetrics(SM_CXPADDEDBORDER, GetWindowDpi());
+        const auto iDpi = GetWindowDpi();
+        const auto cxFrame = eck::DaGetSystemMetrics(SM_CXFRAME, iDpi);
+        const auto cyFrame = eck::DaGetSystemMetrics(SM_CYFRAME, iDpi);
+        const auto cxPadded = eck::DaGetSystemMetrics(SM_CXPADDEDBORDER, iDpi);
+        const int cxBorder = cxFrame + cxPadded;
+        const int cyBorder = cyFrame + cxPadded;
         return eck::MsgOnNcCalculateSize(wParam, lParam,
             {
-                cxFrame + cxPadded,
-                cxFrame + cxPadded,
-                0,
-                cyFrame + cxPadded
+                cxBorder,
+                cxBorder,
+                IsZoomed(Handle) ? cyBorder : 0,
+                cyBorder
             });
     }
     break;
@@ -261,13 +264,13 @@ LRESULT CWindowMain::OnMessage(UINT uMsg, WPARAM wParam, LPARAM lParam) noexcept
         PostQuitMessage(0);
         return 0;
     case WM_SYSCOLORCHANGE:
-        eck::MsgOnSystemColorChangeMainWindow(Handle, wParam, lParam);
+        eck::TcUpdateSystemColor(Handle, wParam, lParam);
         break;
     case WM_SETTINGCHANGE:
     {
-        if (eck::MsgOnSettingChangeMainWindow(Handle, wParam, lParam, true))
+        if (eck::TcUpdateImmersiveColor(Handle, wParam, lParam, true))
         {
-            m_ImageMgr.OnColorSchemeChanged(eck::PtcCurrent()->bAppDarkMode);
+            m_ImageMgr.OnColorSchemeChanged(eck::TcCurrent()->bAppDarkMode);
             OnColorSchemeChanged();
             TblUpdateToolBarIcon();
             m_WndTbGhost.InvalidateDwmThumbnail();
@@ -482,7 +485,7 @@ void CWindowMain::OnColorSchemeChanged() noexcept
     {
         auto& ss = m_BTPlay.TmSimpleStyle(Dui::CButton::SsNormal);
         ss.bBackArgb = true;
-        ss.Back = eck::PtcCurrent()->bAppDarkMode ?
+        ss.Back = eck::TcCurrent()->bAppDarkMode ?
             CrdPlayPauseButton : CrlPlayPauseButton;
     }
 }

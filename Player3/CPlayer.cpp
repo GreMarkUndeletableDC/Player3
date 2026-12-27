@@ -29,11 +29,11 @@ PlayResult CPlayer::PlayWorker(int idx) noexcept
     m_Bass.SetSynchronousProcedure(BASS_SYNC_END | BASS_SYNC_ONETIME | BASS_SYNC_MIXTIME, 0,
         [](DWORD, DWORD, DWORD, PVOID pUser)
         {
-            ((eck::ThreadContext*)pUser)->Callback.EnQueueCallback([]
+            ((eck::ThreadContext*)pUser)->QueueCallback([]() noexcept
                 {
                     App->Player().m_EventChain.Emit({ PlayEvent::End });
                 });
-        }, eck::PtcCurrent());
+        }, eck::TcCurrent());
     m_MusicInfo.uMask = Tag::MIM_ALL;
     Tag::SIMPLE_OPT Opt{};
     Opt.svArtistDiv = {};

@@ -1,9 +1,9 @@
 ﻿#pragma once
 #define _CRTDBG_MAP_ALLOC       1
 
-#ifndef PLAYER_OPT_WINRT
-#define PLAYER_OPT_WINRT        0
-#endif
+#define ECK_OPT_DISPATCHER_QUEUE    1
+#define ECK_OPT_DCOMP               1
+#define ECK_OPT_DCOMP_WIN10         1
 
 #include "eck\PchInclude.h"
 #include "eck\SystemHelper.h"
@@ -12,12 +12,12 @@
 #include "eck\DuiCompositorCornerMapping.h"
 #include "eck\DuiCompositor2DAffineTransform.h"
 #include "eck\DuiFilterBlur.h"
-#include "eck\CDuiButton.h"
-#include "eck\CDuiEdit.h"
-#include "eck\CDuiTrackBar.h"
-#include "eck\CDuiTitleBar.h"
-#include "eck\CDuiLabel.h"
-#include "eck\CDuiListView.h"
+#include "eck\DuiButton.h"
+#include "eck\DuiEdit.h"
+#include "eck\DuiTrackBar.h"
+#include "eck\DuiTitleBar.h"
+#include "eck\DuiLabel.h"
+#include "eck\DuiListView.h"
 #include "eck\MediaTagFlac.h"
 #include "eck\MediaTagID3v1.h"
 #include "eck\MediaTagID3v2.h"

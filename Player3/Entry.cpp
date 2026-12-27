@@ -24,32 +24,21 @@ int APIENTRY wWinMain(
     _In_ int nCmdShow)
 {
     _CrtSetDbgFlag(_CrtSetDbgFlag(_CRTDBG_REPORT_FLAG) | _CRTDBG_LEAK_CHECK_DF);
-
-    if (const auto hr = CoInitialize(nullptr); FAILED(hr))
-    {
-        EckDbgPrintFormatMessage(hr);
-        MessageBoxW(
-            nullptr,
-            eck::Format(L"CoInitialize failed: 0x%08X", hr).Data(),
-            L"",
-            MB_ICONERROR);
-        return 0;
-    }
+    HRESULT hr;
+    hr = CoInitialize(nullptr);
+    EckCheckHResult(hr, L"CoInitialize failed", hr);
+    hr = RoInitialize(RO_INIT_SINGLETHREADED);
+    EckCheckHResult(hr, L"RoInitialize failed", hr);
 
     UINT uErr;
-    if (const auto r = eck::Initialize(hInstance, nullptr, &uErr);
-        r != eck::StartupStatus::Ok)
-    {
-        EckDbgPrintFormatMessage(uErr);
-        MessageBoxW(
-            nullptr,
-            eck::Format(LR"(Init failed: %d(0x%08X))", r, uErr).Data(),
-            L"",
-            MB_ICONERROR);
-        return 0;
-    }
+    const auto r = eck::Initialize(hInstance, nullptr, &uErr);
+    EckCheckBool(r == eck::Result::Ok, L"eck::Initialize failed", (UINT)r, uErr);
 
-    eck::PtcCurrent()->UpdateDefaultColor();
+    const auto ptc = eck::TcCurrent();
+    hr = ptc->InitializeDispatcherQueue();
+    EckCheckHResult(hr, L"ThreadContext::InitializeDispatcherQueue failed", hr);
+    hr = ptc->CreateDCompositionCompositor();
+    EckCheckHResult(hr, L"ThreadContext::CreateDCompositionCompositor failed", hr);
 
     App = new CApplication{};
     //#ifdef _DEBUG
@@ -65,16 +54,12 @@ int APIENTRY wWinMain(
     SIZE Size{ 940, 620 };
     eck::DpiScale(Size, iDpi);
     const auto pt = eck::CalculateCenterWindowPosition(nullptr, Size.cx, Size.cy, false);
+
     pWnd->SetUserDpi(iDpi);
-    pWnd->RdSetPresentMode(Dui::PresentMode::DCompositionSurface);
-    //pWnd->DbgSetDrawDirtyRect(1);
-    constexpr DWORD Style = WS_POPUP | WS_VISIBLE | WS_CAPTION |
-        WS_THICKFRAME | WS_MAXIMIZEBOX | WS_MINIMIZEBOX | WS_SYSMENU;
-    pWnd->Create(L"Player3", Style, 0,
+    pWnd->RdSetPresentMode(Dui::PresentMode::UiCompositionSurface);
+    pWnd->Create(L"Player3", WS_OVERLAPPEDWINDOW, 0,
         pt.x, pt.y, Size.cx, Size.cy, nullptr, 0);
     pWnd->Show(SW_SHOW);
-
-    //pWnd->LwShow(true);
 
     MSG msg;
     while (GetMessageW(&msg, nullptr, 0, 0))
@@ -87,13 +72,8 @@ int APIENTRY wWinMain(
     }
     delete pWnd;
     delete App;
-    eck::ThreadUninitialize();
+    eck::TcUninitialize();
     eck::Uninitialize();
     CoUninitialize();
-#ifdef _DEBUG
-    if (eck::g_pDxgiDebug)
-        eck::g_pDxgiDebug->ReportLiveObjects(
-            DXGI_DEBUG_ALL, DXGI_DEBUG_RLO_ALL);
-#endif
     return (int)msg.wParam;
 }

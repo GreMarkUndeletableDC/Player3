@@ -30,7 +30,7 @@ void CWindowMain::InitializeUi() noexcept
             {
                 auto uStyle = pEle->GetStyle();
                 uStyle |= Dui::DES_DBG_FRAME;
-                if (eck::PtcCurrent()->bAppDarkMode)
+                if (eck::TcCurrent()->bAppDarkMode)
                     uStyle |= Dui::DES_DARK_MODE;
                 pEle->SetStyle(uStyle);
             }

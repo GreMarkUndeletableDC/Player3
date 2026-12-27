@@ -5,7 +5,7 @@ CApplication* App{};
 
 CApplication::CApplication() noexcept
 {
-    m_ptcUiThread = eck::PtcCurrent();
+    m_ptcUiThread = eck::TcCurrent();
     EckAssert(m_ptcUiThread);
     m_ListManager.LoadList((eck::GetRunningPath() + L"\\List").ToStringView());
 }
