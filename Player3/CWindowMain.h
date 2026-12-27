@@ -101,13 +101,11 @@ private:
     bool m_bPageAnUpToDown{};
     Page m_eCurrPage{};
 
-#if PLAYER_OPT_WINRT
-    WinMedia::SystemMediaTransportControls m_Smtc{ nullptr };
-    WinMedia::SystemMediaTransportControlsTimelineProperties m_SmtcTimeline{};
-    eck::CoroTask<> m_TskSmtcUpdateDisplay{};   // winrt无法在UI线程等待任务，因此将其在此协程中运行
-    ULONGLONG m_ullSmtcTimeLineLastUpdate{};    // 上次更新时间线的时间戳，5s一更新
-    winrt::event_token m_SmtcEvtTokenButtonPressed{};// 反初始化时使用
-#endif
+    ComPtr<ws::Streams::IRandomAccessStreamReferenceStatics> m_pStreamFactory{};
+    ComPtr<wm::ISystemMediaTransportControls> m_pSmtc{};
+    ComPtr<wm::ISystemMediaTransportControlsTimelineProperties> m_pSmtcTimeLine{};
+    ULONGLONG m_mtsSmtcLastUpdate{};
+    EventRegistrationToken m_SmtcButtonPressedToken{};
 private:
     void InitializeUi() noexcept;
     bool OnCreate(HWND hWnd, CREATESTRUCT* pcs) noexcept;
@@ -139,10 +137,8 @@ private:
         AppImage eImg,
         ComPtr<IWICBitmapSource>& pSource) noexcept;
 
+    void SmtcpButtonPressed(wm::SystemMediaTransportControlsButton eButton) noexcept;
     HRESULT SmtcInitialize() noexcept;
-#if PLAYER_OPT_WINRT
-    eck::CoroTask<> SmtcpCoroUpdateDisplay() noexcept;
-#endif
     HRESULT SmtcUpdateDisplay() noexcept;
     HRESULT SmtcOnCommonTick() noexcept;
     HRESULT SmtcUpdateTimeLineRange() noexcept;

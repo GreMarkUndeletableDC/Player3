@@ -1,9 +1,11 @@
 ﻿#pragma once
-#define _CRTDBG_MAP_ALLOC       1
+#define _CRTDBG_MAP_ALLOC           1
 
 #define ECK_OPT_DISPATCHER_QUEUE    1
 #define ECK_OPT_DCOMP               1
 #define ECK_OPT_DCOMP_WIN10         1
+
+#define ECK_APP_NAME                L"Player3"
 
 #include "eck\PchInclude.h"
 #include "eck\SystemHelper.h"
@@ -33,27 +35,19 @@
 #include "eck\RefPtr.h"
 #include "eck\Json.h"
 #include "eck\CD2DShadow.h"
+#include "eck\CHString.h"
+#include "eck\ComEventHandler.h"
 
-#if PLAYER_OPT_WINRT
-//#include "eck\WinRtDCompInterop.h"
-//#include "eck\BackdropEffectChain.h"
-//
-//#include <DispatcherQueue.h>
-//#include <winrt/Windows.Foundation.Collections.h>
-//#include <winrt/Windows.System.h>
-//#include <winrt/Windows.Graphics.Effects.h>
-//#include <winrt/Windows.UI.Composition.Effects.h>
-
-#include <winrt/Windows.Media.h>
-#include <winrt/windows.foundation.collections.h>
-#include <winrt/Windows.Storage.Streams.h>
+#include <windows.media.h>
 #include <SystemMediaTransportControlsInterop.h>
-
-namespace WinMedia = winrt::Windows::Media;
-#endif
+#include <shcore.h>
 
 #include <lmcons.h>
 #include <d2d1_2.h>
+
+namespace wm = ABI::Windows::Media;
+namespace wf = ABI::Windows::Foundation;
+namespace ws = ABI::Windows::Storage;
 
 using eck::PCVOID;
 using eck::PCBYTE;

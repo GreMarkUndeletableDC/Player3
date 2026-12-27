@@ -212,223 +212,254 @@ HRESULT CWindowMain::TblOnTaskbarButtonCreated() noexcept
     return S_OK;
 }
 
+void CWindowMain::SmtcpButtonPressed(
+    wm::SystemMediaTransportControlsButton eButton) noexcept
+{
+    switch (eButton)
+    {
+    case wm::SystemMediaTransportControlsButton_Play:
+        App->Player().PlayOrPause(false);
+        break;
+    case wm::SystemMediaTransportControlsButton_Pause:
+        App->Player().PlayOrPause(true);
+        break;
+    case wm::SystemMediaTransportControlsButton_Next:
+        App->Player().Next();
+        break;
+    case wm::SystemMediaTransportControlsButton_Previous:
+        App->Player().Previous();
+        break;
+    default:
+        return;
+    }
+    SmtcUpdateState();
+    SmtcUpdateTimeLinePosition();
+}
+
 HRESULT CWindowMain::SmtcInitialize() noexcept
 {
-#if PLAYER_OPT_WINRT
     HRESULT hr;
-    //////////TMPTMPTMP//////////
-    // HACK 更合理的创建快捷方式逻辑（要求管理员权限）
+    m_pSmtc.Clear();
+
     PWSTR pszProgramPath;
     hr = SHGetKnownFolderPath(FOLDERID_CommonPrograms, 0, nullptr, &pszProgramPath);
     if (SUCCEEDED(hr))
     {
         eck::CStringW rsLink{ pszProgramPath };
-        rsLink.PushBack(EckArgString(L"\\Player3.lnk"));
+        rsLink.PushBack(EckArgString(L"\\" ECK_APP_NAME L".lnk"));
         if (!PathFileExistsW(rsLink.Data()))
-            eck::CreateShortcut(rsLink.Data(),
+        {
+            eck::CreateShortcut(
+                rsLink.Data(),
                 NtCurrentPeb()->ProcessParameters->ImagePathName.Buffer);
+        }
         CoTaskMemFree(pszProgramPath);
     }
-    //////////TMPTMPTMP//////////
-    try
-    {
-        const auto pSmtcInterop = winrt::get_activation_factory<
-            WinMedia::SystemMediaTransportControls,
-            ISystemMediaTransportControlsInterop>();
-        hr = pSmtcInterop->GetForWindow(Handle,
-            winrt::guid_of<WinMedia::SystemMediaTransportControls>(),
-            winrt::put_abi(m_Smtc));
-        if (FAILED(hr)) return hr;
-    }
-    catch (winrt::hresult_error& e)
-    {
-        return e.to_abi();
-    }
 
-    m_Smtc.IsEnabled(true);
-    m_Smtc.IsPlayEnabled(true);
-    m_Smtc.IsPauseEnabled(true);
-    m_Smtc.IsNextEnabled(true);
-    m_Smtc.IsPreviousEnabled(true);
+    eck::CFastHString ClassName{};
+    ClassName.Assign(RuntimeClass_Windows_Storage_Streams_RandomAccessStreamReference);
+    hr = RoGetActivationFactory(ClassName.Get(), IID_PPV_ARGS(&m_pStreamFactory));
+    if (FAILED(hr))
+        return hr;
 
-    m_SmtcEvtTokenButtonPressed = m_Smtc.ButtonPressed(
-        [this](const WinMedia::SystemMediaTransportControls&,
-            const WinMedia::SystemMediaTransportControlsButtonPressedEventArgs& Args)
-        {
-            const auto eBtn = Args.Button();
-            App->UiThreadContext()->Callback.EnQueueCallback([eBtn, this]
-                {
-                    switch (eBtn)
-                    {
-                    case WinMedia::SystemMediaTransportControlsButton::Play:
-                        App->Player().PlayOrPause(false);
-                        break;
-                    case WinMedia::SystemMediaTransportControlsButton::Pause:
-                        App->Player().PlayOrPause(true);
-                        break;
-                    case WinMedia::SystemMediaTransportControlsButton::Next:
-                        App->Player().Next();
-                        break;
-                    case WinMedia::SystemMediaTransportControlsButton::Previous:
-                        App->Player().Previous();
-                        break;
-                    default:
-                        return;
-                    }
-                    SmtcUpdateState();
-                    SmtcUpdateTimeLinePosition();
-                });
-        });
+    ClassName.Assign(RuntimeClass_Windows_Media_SystemMediaTransportControlsTimelineProperties);
+    ComPtr<IInspectable> pTimeLine;
+    hr = RoActivateInstance(ClassName.Get(), &pTimeLine);
+    if (FAILED(hr))
+        return hr;
+    hr = pTimeLine.As(m_pSmtcTimeLine);
+    if (FAILED(hr))
+        return hr;
+
+    ClassName.Assign(RuntimeClass_Windows_Media_SystemMediaTransportControls);
+    ComPtr<ISystemMediaTransportControlsInterop> pFactory;
+    hr = RoGetActivationFactory(ClassName.Get(), IID_PPV_ARGS(&pFactory));
+    if (FAILED(hr))
+        return hr;
+    hr = pFactory->GetForWindow(Handle, IID_PPV_ARGS(&m_pSmtc));
+    if (FAILED(hr))
+        return hr;
+
+    m_pSmtc->put_IsEnabled(true);
+    m_pSmtc->put_IsPlayEnabled(true);
+    m_pSmtc->put_IsPauseEnabled(true);
+    m_pSmtc->put_IsNextEnabled(true);
+    m_pSmtc->put_IsPreviousEnabled(true);
+
+    const auto ptc = eck::TcCurrent();
+    const auto pHandler = eck::MakeComTypedEventHandler<
+        wm::SystemMediaTransportControls*,
+        wm::SystemMediaTransportControlsButtonPressedEventArgs*>(
+            [this, ptc](
+                wm::ISystemMediaTransportControls* pSender,
+                wm::ISystemMediaTransportControlsButtonPressedEventArgs* pArgs) noexcept
+            {
+                wm::SystemMediaTransportControlsButton eButton;
+                pArgs->get_Button(&eButton);
+                if (eck::TcCurrent() == ptc)
+                    SmtcpButtonPressed(eButton);
+                else
+                    ptc->QueueCallback([this, eButton]() noexcept
+                        {
+                            SmtcpButtonPressed(eButton);
+                        });
+            });
+
+    m_pSmtc->add_ButtonPressed(pHandler.Get(), &m_SmtcButtonPressedToken);
     return S_OK;
-#else
-    return E_NOTIMPL;
-#endif// PLAYER_OPT_WINRT
 }
-
-#if PLAYER_OPT_WINRT
-eck::CoroTask<> CWindowMain::SmtcpCoroUpdateDisplay() noexcept
-{
-    const auto mi = App->Player().GetMusicSimpleData();// 复制一份
-    auto Token{ co_await eck::CoroGetPromiseToken() };
-    co_await eck::CoroResumeBackground();
-
-    auto u = m_Smtc.DisplayUpdater();
-    u.ClearAll();
-    u.Type(WinMedia::MediaPlaybackType::Music);
-    auto MusicProp = u.MusicProperties();
-    MusicProp.Artist(mi.slArtist.FrontData());
-    MusicProp.Title(mi.rsTitle.Data());
-    MusicProp.AlbumTitle(mi.rsAlbum.Data());
-    if (!mi.rsGenre.IsEmpty())
-    {
-        auto Genres = MusicProp.Genres();
-        Genres.Append(mi.rsGenre.Data());
-    }
-    const auto pCover = mi.GetMainCover();
-    if (pCover)
-    {
-        using namespace winrt::Windows::Storage;
-        using namespace winrt::Windows::Storage::Streams;
-        auto Stream = u.Thumbnail();
-        if (pCover->IsLink())
-        {
-            auto Task{ StorageFile::GetFileFromPathAsync(pCover->GetPath().Data()) };
-            Token.GetPromise().SetCanceller([](void* p)
-                {
-                    ((decltype(Task)*)p)->Cancel();
-                }, &Task);
-            auto File{ co_await Task };
-            Token.GetPromise().SetCanceller(nullptr, nullptr);
-            u.Thumbnail(RandomAccessStreamReference::CreateFromFile(File));
-        }
-        else
-        {
-            InMemoryRandomAccessStream InMemStream;
-            DataWriter w{ InMemStream };
-            w.WriteBytes(pCover->GetData().ToSpan());
-            auto Task{ w.StoreAsync() };
-            Token.GetPromise().SetCanceller([](void* p)
-                {
-                    ((decltype(Task)*)p)->Cancel();
-                }, &Task);
-            co_await Task;
-            Token.GetPromise().SetCanceller(nullptr, nullptr);
-            w.DetachStream();
-            u.Thumbnail(RandomAccessStreamReference::CreateFromStream(InMemStream));
-        }
-    }
-    u.Update();
-}
-#endif// PLAYER_OPT_WINRT
 
 HRESULT CWindowMain::SmtcUpdateDisplay() noexcept
 {
-#if PLAYER_OPT_WINRT
-    if (m_TskSmtcUpdateDisplay.hCoroutine &&
-        !m_TskSmtcUpdateDisplay.IsCompleted())
+    HRESULT hr;
+    ComPtr<wm::ISystemMediaTransportControlsDisplayUpdater> pUpdater;
+    hr = m_pSmtc->get_DisplayUpdater(&pUpdater);
+    if (FAILED(hr))
+        return hr;
+
+    pUpdater->ClearAll();
+    pUpdater->put_Type(wm::MediaPlaybackType_Music);
+
+    ComPtr<wm::IMusicDisplayProperties> pProp;
+    hr = pUpdater->get_MusicProperties(&pProp);
+    if (FAILED(hr))
     {
-        m_TskSmtcUpdateDisplay.TryCancel();
-        m_TskSmtcUpdateDisplay.Wait();
+        pUpdater->Update();
+        return hr;
     }
-    m_TskSmtcUpdateDisplay = SmtcpCoroUpdateDisplay();
+
+    const auto& mi = App->Player().GetMusicSimpleData();
+    eck::CFastHString hs{};
+
+    hs.Assign(mi.rsTitle.ToStringView());
+    pProp->put_Title(hs.Get());
+
+    hs.Assign(mi.slArtist.FrontData());
+    pProp->put_Artist(hs.Get());
+
+    ComPtr<wm::IMusicDisplayProperties2> pProp2;
+    pProp.As(pProp2);
+    if (pProp2)
+    {
+        hs.Assign(mi.rsAlbum.ToStringView());
+        pProp2->put_AlbumTitle(hs.Get());
+        pProp2->put_TrackNumber(mi.nTrack);
+        if (!mi.rsGenre.IsEmpty())
+        {
+            ComPtr<wf::Collections::IVector<HSTRING>> pGenres;
+            pProp2->get_Genres(&pGenres);
+            if (pGenres)
+            {
+                hs.Assign(mi.rsGenre.ToStringView());
+                pGenres->Append(hs.Get());
+            }
+        }
+    }
+    ComPtr<wm::IMusicDisplayProperties3> pProp3;
+    pProp.As(pProp3);
+    if (pProp3)
+        pProp3->put_AlbumTrackCount(mi.cTotalTrack);
+
+    ComPtr<IStream> pPictureStream;
+    mi.GetMainCover()->CreateStream(pPictureStream.Self(), true);
+
+    ComPtr<ws::Streams::IRandomAccessStream> pRandomStream;
+    hr = CreateRandomAccessStreamOverStream(
+        pPictureStream.Get(),
+        BSOS_DEFAULT,
+        IID_PPV_ARGS(&pRandomStream));
+    if (FAILED(hr))
+        return hr;
+
+    ComPtr<ws::Streams::IRandomAccessStreamReference> pStreamRef;
+    hr = m_pStreamFactory->CreateFromStream(pRandomStream.Get(), &pStreamRef);
+    if (FAILED(hr))
+        return hr;
+
+    hr = pUpdater->put_Thumbnail(pStreamRef.Get());
+    if (FAILED(hr))
+        return hr;
+
+    hr = pUpdater->Update();
+    if (FAILED(hr))
+        return hr;
     return S_OK;
-#else
-    return E_NOTIMPL;
-#endif// PLAYER_OPT_WINRT
 }
 
 HRESULT CWindowMain::SmtcOnCommonTick() noexcept
 {
-#if PLAYER_OPT_WINRT
     const auto ullTick = NtGetTickCount64();
-    if (ullTick - m_ullSmtcTimeLineLastUpdate >= 5000)
+    if (ullTick - m_mtsSmtcLastUpdate >= 1000)
     {
-        m_ullSmtcTimeLineLastUpdate = ullTick;
+        m_mtsSmtcLastUpdate = ullTick;
         return SmtcUpdateTimeLinePosition();
     }
-    else
-        return S_FALSE;
-#else
-    return E_NOTIMPL;
-#endif// PLAYER_OPT_WINRT
+    return S_FALSE;
 }
 
 HRESULT CWindowMain::SmtcUpdateTimeLineRange() noexcept
 {
-#if PLAYER_OPT_WINRT
-    using winrt::Windows::Foundation::TimeSpan;
-    m_SmtcTimeline.StartTime(TimeSpan{});
-    m_SmtcTimeline.MinSeekTime(TimeSpan{});
+    HRESULT hr;
+    if (!m_pSmtcTimeLine)
+        return S_FALSE;
+    ComPtr<wm::ISystemMediaTransportControls2> pSmtc2;
+    hr = m_pSmtc.As(pSmtc2);
+    if (FAILED(hr))
+        return hr;
 
-    const auto lfSeconds = App->Player().GetTotalTime();
-    const TimeSpan Dur{ std::chrono::milliseconds{ LONGLONG(lfSeconds * 1000.) } };
-    m_SmtcTimeline.EndTime(Dur);
-    m_SmtcTimeline.MaxSeekTime(Dur);
-    m_Smtc.UpdateTimelineProperties(m_SmtcTimeline);
-    m_Smtc.PlaybackStatus(WinMedia::MediaPlaybackStatus::Playing);
+    m_pSmtcTimeLine->put_Position({});
+    m_pSmtcTimeLine->put_StartTime({});
+    m_pSmtcTimeLine->put_MinSeekTime({});
+
+    const auto s = App->Player().GetTotalTime();
+    const wf::TimeSpan ts{ LONGLONG(s * 1000 * 10000) };
+    m_pSmtcTimeLine->put_EndTime(ts);
+    m_pSmtcTimeLine->put_MaxSeekTime(ts);
+
+    hr = pSmtc2->UpdateTimelineProperties(m_pSmtcTimeLine.Get());
+    if (FAILED(hr))
+        return hr;
+    hr = m_pSmtc->put_PlaybackStatus(wm::MediaPlaybackStatus_Playing);
+    if (FAILED(hr))
+        return hr;
     return S_OK;
-#else
-    return E_NOTIMPL;
-#endif// PLAYER_OPT_WINRT
 }
 
 HRESULT CWindowMain::SmtcUpdateTimeLinePosition() noexcept
 {
-#if PLAYER_OPT_WINRT
-    using winrt::Windows::Foundation::TimeSpan;
-    const auto lfSeconds = App->Player().GetCurrentTime();
-    const TimeSpan Pos{ std::chrono::milliseconds{ LONGLONG(lfSeconds * 1000.) } };
-    m_SmtcTimeline.Position(Pos);
-    m_Smtc.UpdateTimelineProperties(m_SmtcTimeline);
+    HRESULT hr;
+    if (!m_pSmtcTimeLine)
+        return S_FALSE;
+    ComPtr<wm::ISystemMediaTransportControls2> pSmtc2;
+    hr = m_pSmtc.As(pSmtc2);
+    if (FAILED(hr))
+        return hr;
+
+    const auto s = App->Player().GetCurrentTime();
+    const wf::TimeSpan ts{ LONGLONG(s * 1000 * 10000) };
+    hr = m_pSmtcTimeLine->put_Position(ts);
+    if (FAILED(hr))
+        return hr;
+    hr = pSmtc2->UpdateTimelineProperties(m_pSmtcTimeLine.Get());
+    if (FAILED(hr))
+        return hr;
     return S_OK;
-#else
-    return E_NOTIMPL;
-#endif// PLAYER_OPT_WINRT
 }
 
 HRESULT CWindowMain::SmtcUpdateState() noexcept
 {
-#if PLAYER_OPT_WINRT
     const auto& Player = App->Player();
+    wm::MediaPlaybackStatus eStatus;
     if (!Player.IsActive())
-    {
-        m_Smtc.PlaybackStatus(WinMedia::MediaPlaybackStatus::Closed);
-        return S_OK;
-    }
-    if (Player.IsPaused())
-        m_Smtc.PlaybackStatus(WinMedia::MediaPlaybackStatus::Paused);
+        eStatus = wm::MediaPlaybackStatus_Closed;
+    else if (Player.IsPaused())
+        eStatus = wm::MediaPlaybackStatus_Paused;
     else
-        m_Smtc.PlaybackStatus(WinMedia::MediaPlaybackStatus::Playing);
-    return S_OK;
-#else
-    return E_NOTIMPL;
-#endif// PLAYER_OPT_WINRT
+        eStatus = wm::MediaPlaybackStatus_Playing;
+    return m_pSmtc->put_PlaybackStatus(eStatus);
 }
 
 void CWindowMain::SmtcUninitialize() noexcept
 {
-#if PLAYER_OPT_WINRT
-    // 若不取消将导致内存泄漏
-    m_Smtc.ButtonPressed(m_SmtcEvtTokenButtonPressed);
-#endif// PLAYER_OPT_WINRT
+    m_pSmtc->remove_ButtonPressed(m_SmtcButtonPressedToken);
 }
